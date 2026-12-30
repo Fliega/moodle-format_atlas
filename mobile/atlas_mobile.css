@@ -1,4 +1,10 @@
-/* Course view of the Moodle App. */
+/**
+ * Course view of the Moodle App.
+ *
+ * @package    format_atlas
+ * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
 
 .atlas-app .atlas-app-hero {
     border-inline-start: 5px solid var(--primary);

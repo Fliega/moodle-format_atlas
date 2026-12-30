@@ -102,7 +102,7 @@ Figures of version 1.0.0, measured in December 2026.
 
 | What | How much |
 | --- | --- |
-| Unit tests | 94 tests with 602 checks, on Moodle 4.5 and 5.3, each on PostgreSQL and MariaDB |
+| Unit tests | 94 tests with 602 checks, on Moodle 4.5 and 5.3, each on PostgreSQL, MariaDB and MySQL 8.4 |
 | Browser tests | 17 scenarios with 250 steps, on Moodle 4.5 in Firefox and on 5.3 in Chrome, with accessibility checks (axe) of the main views and pages |
 | Appearance | Pages looked at from 390 to 1920 pixels wide, light and dark mode, and mirrored for right-to-left languages |
 | Realistic course | 300 learners in 3 groups, 12 sections, 12 rules, about 1,200 quiz attempts, 4,700 entries in the audit log |
