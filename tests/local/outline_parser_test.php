@@ -80,6 +80,7 @@ final class outline_parser_test extends \advanced_testcase {
         $this->assertSame('https://example.org/v', $section['activities'][0]['url']);
         $this->assertSame(12, $section['activities'][0]['minutes']);
         $this->assertStringNotContainsString('<b>', $section['activities'][1]['name']);
+        $this->assertSame(['Genes', 'Vitamin B-12'], array_column(outline_parser::parse("# Genes -\n# Vitamin B-12 –"), 'name'));
     }
 
     /**
