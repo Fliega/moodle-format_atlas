@@ -25,7 +25,7 @@
 
 import {getString} from 'core/str';
 import {add as addToast} from 'core/toast';
-import Notification from 'core/notification';
+import {fail} from 'format_atlas/fail';
 
 /**
  * Copies the text of a field.
@@ -50,7 +50,7 @@ export const init = () => {
     document.addEventListener('click', (event) => {
         const button = event.target.closest('[data-atlas-copy]');
         if (button) {
-            copy(document.getElementById(button.dataset.atlasCopy)).catch(Notification.exception);
+            copy(document.getElementById(button.dataset.atlasCopy)).catch(fail);
         }
     });
 };

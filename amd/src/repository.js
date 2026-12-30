@@ -24,6 +24,11 @@
 
 import Ajax from 'core/ajax';
 
+// Milliseconds until a server that does not answer counts as out of reach. Some requests do a lot of work.
+const TIMEOUT = 30000;
+const SLOW_TIMEOUT = 180000;
+const SLOW = ['kickstart', 'heal_section', 'write_catchup', 'explain_card'];
+
 /**
  * Calls a web service of the format.
  *
@@ -31,7 +36,13 @@ import Ajax from 'core/ajax';
  * @param {Object} args Arguments.
  * @returns {Promise}
  */
-export const call = (name, args) => Promise.resolve(Ajax.call([{methodname: `format_atlas_${name}`, args}])[0]);
+export const call = (name, args) => Promise.resolve(Ajax.call(
+    [{methodname: `format_atlas_${name}`, args}],
+    true,
+    true,
+    false,
+    SLOW.includes(name) ? SLOW_TIMEOUT : TIMEOUT
+)[0]);
 
 /**
  * Marks an activity as done or not done.

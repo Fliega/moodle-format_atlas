@@ -25,7 +25,7 @@
 
 import {getString} from 'core/str';
 import {add as addToast} from 'core/toast';
-import Notification from 'core/notification';
+import {fail} from 'format_atlas/fail';
 import Pending from 'core/pending';
 import Templates from 'core/templates';
 import {call} from 'format_atlas/repository';
@@ -90,7 +90,7 @@ export const initScreen = (courseid, sectionid) => {
             await call('set_timer', {courseid, sectionid, minutes, label});
             await load();
         } catch (problem) {
-            Notification.exception(problem);
+            fail(problem);
         }
         pending.resolve();
     };
@@ -100,7 +100,7 @@ export const initScreen = (courseid, sectionid) => {
     });
     screen.querySelector('[data-atlas-live="stop"]').addEventListener('click', () => setTimer(0, ''));
     screen.querySelector('[data-atlas-live="full"]').addEventListener('click', () => {
-        screen.requestFullscreen?.().catch(Notification.exception);
+        screen.requestFullscreen?.().catch(fail);
     });
     countdown(body);
     window.setInterval(load, REFRESH);
@@ -125,7 +125,7 @@ export const init = (courseid) => {
             await call('set_muddiest', {courseid, sectionid: parseInt(form.dataset.sectionid, 10), note: form.elements.note.value});
             addToast(await getString('live_thanks', 'format_atlas'), {type: 'success'});
         } catch (problem) {
-            Notification.exception(problem);
+            fail(problem);
         }
         button.disabled = false;
     });

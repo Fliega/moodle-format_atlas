@@ -89,6 +89,32 @@ final class governance_test extends \advanced_testcase {
     }
 
     /**
+     * Opening a page for the first time is no withdrawn completion, but a removed tick is.
+     */
+    public function test_audit_log_first_view(): void {
+        global $DB;
+        $course = get_course($this->course->id);
+        $page = $this->getDataGenerator()->create_module('page', [
+            'course' => $course->id, 'section' => 1, 'completion' => COMPLETION_TRACKING_AUTOMATIC, 'completionview' => 1,
+        ]);
+        $cm = get_fast_modinfo($course)->get_cm($page->cmid);
+        $completion = new \completion_info($course);
+        $this->setUser($this->student);
+        $completion->set_module_viewed($cm, $this->student->id);
+        $where = ['itemid' => $cm->id, 'userid' => $this->student->id];
+        $keys = fn(): array => array_values($DB->get_fieldset_select(
+            audit_log::TABLE,
+            'event_key',
+            'itemid = :itemid AND userid = :userid ORDER BY id',
+            $where
+        ));
+        $this->assertSame(['completed'], $keys());
+        $this->setAdminUser();
+        $completion->update_state($cm, COMPLETION_INCOMPLETE, $this->student->id, true);
+        $this->assertSame(['completed', 'reopened'], $keys());
+    }
+
+    /**
      * Changed, removed and added entries are noticed.
      */
     public function test_audit_log(): void {

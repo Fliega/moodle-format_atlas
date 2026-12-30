@@ -61,16 +61,34 @@ final class observer {
         local\learner::reset();
         $state = (int) ($event->other['completionstate'] ?? 0);
         $isdone = in_array($state, [COMPLETION_COMPLETE, COMPLETION_COMPLETE_PASS], true);
+        if ($isdone || self::is_withdrawn($event)) {
+            audit_log::add($courseid, $userid, $isdone ? 'completed' : 'reopened', (int) $event->contextinstanceid, [
+                'state' => $state, 'byother' => $userid !== (int) $event->userid,
+            ]);
+        }
         // Somebody else, for example a teacher who overrides completion, does not make a study day.
-        audit_log::add($courseid, $userid, $isdone ? 'completed' : 'reopened', (int) $event->contextinstanceid, [
-            'state' => $state, 'byother' => $userid !== (int) $event->userid,
-        ]);
         if ($isdone) {
             self::announce($courseid, $userid, (int) $event->contextinstanceid);
         }
         if ($isdone && $userid === (int) $event->userid && people::is_learner($courseid, $userid)) {
             habits::studied(get_course($courseid), $userid);
         }
+    }
+
+    /**
+     * Whether a completion was taken back. Moodle also reports "not complete" when an activity with several conditions is opened
+     * for the first time.
+     *
+     * @param \core\event\course_module_completion_updated $event Event with a state other than complete.
+     * @return bool
+     */
+    private static function is_withdrawn(\core\event\course_module_completion_updated $event): bool {
+        $cm = get_fast_modinfo($event->courseid)->cms[$event->contextinstanceid] ?? null;
+        if (!empty($event->other['overrideby']) || ($cm && (int) $cm->completion === COMPLETION_TRACKING_MANUAL)) {
+            return true;
+        }
+        return audit_log::last_completion((int) $event->courseid, (int) $event->relateduserid, (int) $event->contextinstanceid)
+            === 'completed';
     }
 
     /**

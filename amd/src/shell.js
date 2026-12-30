@@ -22,7 +22,7 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-import Notification from 'core/notification';
+import {fail} from 'format_atlas/fail';
 import Pending from 'core/pending';
 import Templates from 'core/templates';
 import {call} from 'format_atlas/repository';
@@ -68,6 +68,7 @@ const showLens = async(lens, cmid = 0) => {
                     link.removeAttribute('aria-current');
                 }
             });
+            revealLens();
             const url = new URL(window.location.href);
             url.searchParams.set('atlaslens', lens);
             url.searchParams.delete('atlascm');
@@ -75,12 +76,25 @@ const showLens = async(lens, cmid = 0) => {
             Focus.refresh(course);
         }
     } catch (error) {
-        Notification.exception(error);
+        fail(error);
     }
     if (mine === request) {
         region.setAttribute('aria-busy', 'false');
     }
     pending.resolve();
+};
+
+/**
+ * Moves the bar of the views sideways until the present view is in sight. The page itself does not scroll.
+ */
+const revealLens = () => {
+    const link = document.querySelector('.atlas-lensbar [aria-current]');
+    const bar = link?.closest('.atlas-lensbar');
+    if (bar && bar.scrollWidth > bar.clientWidth) {
+        const place = link.getBoundingClientRect();
+        const frame = bar.getBoundingClientRect();
+        bar.scrollLeft += place.left + place.width / 2 - frame.left - frame.width / 2;
+    }
 };
 
 /**
@@ -147,6 +161,7 @@ export const init = (courseid) => {
             hint.textContent = '⌘ K';
         });
     }
+    revealLens();
     Comfort.init();
     WhatIf.init();
     Focus.init(showLens);

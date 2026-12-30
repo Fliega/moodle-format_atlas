@@ -72,9 +72,27 @@ class content extends content_base {
             return [];
         }
         $hascontent = trim(strip_tags((string) $top->summary, '<img><video><audio><iframe>')) !== '';
-        if (!$hascontent && empty($this->format->get_modinfo()->sections[0])) {
+        if (!$hascontent && !$this->has_visible_activity()) {
             return [];
         }
         return [(new $this->sectionclass($this->format, $top))->export_for_template($output)];
+    }
+
+    /**
+     * Whether the top section holds an activity that appears on the course page. Question banks, for example, do not.
+     *
+     * @return bool
+     */
+    private function has_visible_activity(): bool {
+        $modinfo = $this->format->get_modinfo();
+        foreach ($modinfo->sections[0] ?? [] as $cmid) {
+            $cm = $modinfo->get_cm($cmid);
+            // The method exists since Moodle 5.0.
+            $canshow = !method_exists($cm, 'is_of_type_that_can_display') || $cm->is_of_type_that_can_display();
+            if ($canshow && $cm->is_visible_on_course_page()) {
+                return true;
+            }
+        }
+        return false;
     }
 }

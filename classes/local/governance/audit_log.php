@@ -101,6 +101,29 @@ final class audit_log {
     }
 
     /**
+     * The last entry about the completion of an activity by a person.
+     *
+     * @param int $courseid Course id.
+     * @param int $userid Person.
+     * @param int $cmid Activity.
+     * @return string "completed", "reopened" or an empty text.
+     */
+    public static function last_completion(int $courseid, int $userid, int $cmid): string {
+        global $DB;
+        [$insql, $params] = $DB->get_in_or_equal(['completed', 'reopened'], SQL_PARAMS_NAMED);
+        $rows = $DB->get_records_select(
+            self::TABLE,
+            "userid = :userid AND courseid = :courseid AND itemid = :itemid AND event_key {$insql}",
+            $params + ['userid' => $userid, 'courseid' => $courseid, 'itemid' => $cmid],
+            'id DESC',
+            'id, event_key',
+            0,
+            1
+        );
+        return $rows ? reset($rows)->event_key : '';
+    }
+
+    /**
      * Fingerprint of an entry.
      *
      * @param stdClass $row Entry.

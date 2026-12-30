@@ -43,7 +43,7 @@
 </section>
 {{/catchup}}
 {{#repeat}}
-<section class="atlas-panel" aria-label="{{#str}} repeat, format_atlas {{/str}}">
+<section class="atlas-panel atlas-repeat" aria-label="{{#str}} repeat, format_atlas {{/str}}">
     <h2 class="h6">{{#str}} repeat, format_atlas {{/str}}</h2>
     <p class="mb-1">{{#str}} repeat_text, format_atlas, {"name": {{#quote}}{{name}}{{/quote}}, "percent": {{percent}} } {{/str}}</p>
     <ul class="mb-0">{{#items}}<li><a href="{{url}}">{{name}}</a></li>{{/items}}</ul>

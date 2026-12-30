@@ -30,6 +30,7 @@ import Modal from 'core/modal';
 import ModalEvents from 'core/modal_events';
 import ModalForm from 'core_form/modalform';
 import Notification from 'core/notification';
+import {fail} from 'format_atlas/fail';
 import Pending from 'core/pending';
 import Templates from 'core/templates';
 import {consent} from 'format_atlas/ai';
@@ -65,7 +66,7 @@ const refreshPacing = async() => {
             }
         });
     } catch (error) {
-        Notification.exception(error);
+        fail(error);
     }
     pending.resolve();
 };
@@ -125,7 +126,7 @@ const beautify = async() => {
         modal.getRoot()[0].addEventListener('click', (event) => event.target.closest('a') && modal.hide());
         refreshPacing();
     } catch (error) {
-        Notification.exception(error);
+        fail(error);
     }
     pending.resolve();
 };
@@ -244,7 +245,7 @@ const kickstart = async(button = null) => {
             root.querySelector('[data-atlas-wizard="next"]').disabled = false;
             showStep(root, step - 1);
         } else if (action?.dataset.atlasWizard === 'file') {
-            readFile(root, action).catch(Notification.exception);
+            readFile(root, action).catch(fail);
         }
     });
     root.addEventListener('change', (event) => {
@@ -293,7 +294,7 @@ const removeRule = async(button) => {
         await call('delete_rule', {courseid: course, id: parseInt(button.dataset.id, 10)});
         window.location.reload();
     } catch (error) {
-        Notification.exception(error);
+        fail(error);
     }
 };
 
@@ -306,7 +307,7 @@ const togglePro = (button) => {
     const panel = document.querySelector('[data-atlas="dock-pro"]');
     panel.hidden = !panel.hidden;
     button.setAttribute('aria-expanded', String(!panel.hidden));
-    setUserPreference('format_atlas_promode', panel.hidden ? '0' : '1').catch(Notification.exception);
+    setUserPreference('format_atlas_promode', panel.hidden ? '0' : '1').catch(fail);
 };
 
 /**

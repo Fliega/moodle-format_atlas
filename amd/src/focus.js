@@ -24,7 +24,7 @@
 
 import {getString} from 'core/str';
 import {add as addToast} from 'core/toast';
-import Notification from 'core/notification';
+import {fail} from 'format_atlas/fail';
 import Pending from 'core/pending';
 import {call, mark} from 'format_atlas/repository';
 import {start as startUpNext} from 'format_atlas/upnext';
@@ -69,7 +69,7 @@ const tick = () => {
         timer.left = isStudy ? PAUSE : STUDY;
         timer.until = now() + timer.left;
         getString(isStudy ? 'timer_takebreak' : 'timer_goon', 'format_atlas').then((text) => addToast(text))
-            .catch(Notification.exception);
+            .catch(fail);
     }
     draw();
 };
@@ -162,7 +162,7 @@ export const refresh = (courseid) => {
         const cmid = parseInt(box.dataset.cmid, 10);
         window.setTimeout(() => {
             if (box.isConnected) {
-                call('page_viewed', {courseid, cmid}).catch(Notification.exception);
+                call('page_viewed', {courseid, cmid}).catch(fail);
             }
         }, 3000);
     }
@@ -189,7 +189,7 @@ const markActivity = async(button, showLens) => {
         }
     } catch (error) {
         button.disabled = false;
-        Notification.exception(error);
+        fail(error);
     }
     pending.resolve();
 };

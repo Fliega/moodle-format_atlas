@@ -23,7 +23,7 @@
  */
 
 import {setUserPreference} from 'core_user/repository';
-import Notification from 'core/notification';
+import {fail} from 'format_atlas/fail';
 
 const PREFERENCE = 'format_atlas_comfort';
 let ruler = null;
@@ -99,7 +99,7 @@ export const init = () => {
         }
         set(box.dataset.atlasComfort, box.checked);
         const active = [...box.closest('[data-atlas="comfort"]').querySelectorAll('[data-atlas-comfort]:checked')];
-        setUserPreference(PREFERENCE, active.map((other) => other.dataset.atlasComfort).join(',')).catch(Notification.exception);
+        setUserPreference(PREFERENCE, active.map((other) => other.dataset.atlasComfort).join(',')).catch(fail);
     });
     document.addEventListener('mousemove', (event) => moveRuler(event.clientY));
     document.addEventListener('focusin', (event) => moveRuler(event.target.getBoundingClientRect().bottom));

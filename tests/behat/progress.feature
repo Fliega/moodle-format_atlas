@@ -42,12 +42,22 @@ Feature: Progress and records of a learner
     Then ".atlas-map" "css_element" should be visible
     And the ".format-atlas-root" "css_element" should meet accessibility standards with "best-practice" extra tests
 
-  Scenario: A learner record is issued, checked by somebody else and withdrawn
+  Scenario: A learner record is issued, checked with its code and withdrawn
     Given "student1" has finished section "1" of atlas course "C1"
     And I am on the "C1" "format_atlas > Record" page logged in as "student1"
     And I should see "Section 1" in the ".atlas-page" "css_element"
     And I should not see "Section 2" in the ".atlas-page" "css_element"
     And the ".format-atlas-root" "css_element" should meet accessibility standards with "best-practice" extra tests
+    When I press "Issue as JSON"
+    And I reload the page
+    And I click on "form.atlas-panel a" "css_element"
+    Then I should see "Ann Lee" in the ".atlas-page" "css_element"
+    And I should see "Section 1" in the ".atlas-page" "css_element"
+    And the ".format-atlas-root" "css_element" should meet accessibility standards with "best-practice" extra tests
+    When I am on the "C1" "format_atlas > Record" page
+    And I press "Withdraw"
+    Then I should see "The record was withdrawn"
+    And "form.atlas-panel" "css_element" should not exist
     When I am on the "C1" "format_atlas > Recap" page
     Then I should see "Course recap"
     And the ".format-atlas-root" "css_element" should meet accessibility standards with "best-practice" extra tests

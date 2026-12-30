@@ -215,6 +215,7 @@ $string['error_link'] = 'This course cannot be linked. It must use the Atlas for
 $string['error_liveend'] = 'The end must be after the start.';
 $string['error_locked'] = 'This section belongs to the master course and cannot be changed here.';
 $string['error_loop'] = 'This rule would close a loop: the sections would wait for each other.';
+$string['error_network'] = 'The server cannot be reached. Check your connection and try again.';
 $string['error_noquestion'] = 'This question does not exist any more.';
 $string['error_nosection'] = 'This section or activity is not available to you.';
 $string['error_nosignoff'] = 'This section needs no confirmation.';

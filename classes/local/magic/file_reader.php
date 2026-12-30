@@ -158,6 +158,11 @@ final class file_reader {
             self::MAX_BYTES
         ) : '';
         $lines = array_map(fn(string $line): string => rtrim($line), preg_split('/\R/', fix_utf8($content)) ?: []);
+        // Page numbers such as "7", "- 7 -", "7 / 12" or "Page 7 of 12" are no part of an outline.
+        $lines = array_filter($lines, fn(string $line): bool => !preg_match(
+            '~^\s*(?:\p{L}+\.?\s+)?\d+\s*(?:/|of|von|de|sur|di)\s*\d+\s*$|^\s*[-–]?\s*\d+\s*[-–]?\s*$~iu',
+            $line
+        ));
         // Every page starts with the same margin, which says nothing about the structure.
         $margins = array_map(fn(string $line): int => strlen($line) - strlen(ltrim($line)), array_filter($lines, 'strlen'));
         $margin = $margins ? min($margins) : 0;

@@ -23,7 +23,7 @@
  */
 
 import {getString} from 'core/str';
-import Notification from 'core/notification';
+import {fail} from 'format_atlas/fail';
 import {isStill} from 'format_atlas/comfort';
 
 const SECONDS = 5;
@@ -76,7 +76,7 @@ export const start = (box, go) => {
                 label.textContent = text;
             }
             return text;
-        }).catch(Notification.exception);
+        }).catch(fail);
         left--;
     };
     label.setAttribute('role', 'status');

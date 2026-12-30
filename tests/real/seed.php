@@ -107,11 +107,12 @@ groups_add_member($groups[1], $DB->get_record('user', ['username' => 'at_tutor']
 $adduser('at_outsider', 'Otto', 'Outside');
 $learners = [];
 for ($i = 1; $i <= $learnercount; $i++) {
-    $first = $i === 2 ? '<b>Ann</b>' : $firstnames[$i % 12];
-    $learners[$i] = $adduser("at_s{$i}", $first, $i === 2 ? 'A & B' : $lastnames[$i % 7]);
+    $learners[$i] = $adduser("at_s{$i}", $firstnames[$i % 12], $i === 2 ? 'A & B' : $lastnames[$i % 7]);
     $generator->enrol_user($learners[$i]->id, $courseid, 'student');
     groups_add_member($groups[$i % 3], $learners[$i]);
 }
+// Moodle cleans new names. Older accounts and some directories have such names all the same.
+$DB->set_field('user', 'firstname', '<b>Ann</b>', ['id' => $learners[2]->id]);
 cli_writeln("{$learnercount} learners");
 
 // Activities.

@@ -28,18 +28,19 @@
     }
 }}
 <div>
-<h1>{{#str}} page_record, format_atlas {{/str}}</h1>
-<h2>{{learner}}</h2>
-<p>{{course}}<br>{{issuer.name}}, {{date}}</p>
+<h1 style="font-size: 11pt; color: #0f5ea8;">{{#str}} page_record, format_atlas {{/str}}</h1>
+<h2 style="font-size: 22pt;">{{learner}}</h2>
+<p style="font-size: 12pt;">{{course}}<br><span style="color: #555555;">{{issuer.name}}, {{date}}</span></p>
 <table>
-<thead><tr><th style="width: 60%; border: 1px solid #555555;"><b>{{#str}} record_section, format_atlas {{/str}}</b></th><th style="width: 20%; border: 1px solid #555555;"><b>{{#str}} credits, format_atlas {{/str}}</b></th><th style="width: 20%; border: 1px solid #555555;"><b>{{#str}} mastery, format_atlas {{/str}}</b></th></tr></thead>
+<thead><tr style="color: #555555;"><th style="width: 60%; border-bottom: 1px solid #c4c9ce;"><b>{{#str}} record_section, format_atlas {{/str}}</b></th><th style="width: 20%; border-bottom: 1px solid #c4c9ce;"><b>{{#str}} credits, format_atlas {{/str}}</b></th><th style="width: 20%; border-bottom: 1px solid #c4c9ce;"><b>{{#str}} mastery, format_atlas {{/str}}</b></th></tr></thead>
 <tbody>
-{{#sections}}<tr><td style="width: 60%; border: 1px solid #555555;">{{name}}</td><td style="width: 20%; border: 1px solid #555555;">{{credits}}</td><td style="width: 20%; border: 1px solid #555555;">{{mastery}}</td></tr>
+{{#sections}}<tr><td style="width: 60%; border-bottom: 1px solid #c4c9ce;">{{name}}</td><td style="width: 20%; border-bottom: 1px solid #c4c9ce;">{{credits}}</td><td style="width: 20%; border-bottom: 1px solid #c4c9ce;">{{mastery}}</td></tr>
 {{/sections}}
-<tr><td style="width: 60%; border: 1px solid #555555;"><b>{{#str}} total {{/str}}</b></td><td colspan="2" style="width: 40%; border: 1px solid #555555;"><b>{{creditstext}}</b></td></tr>
+<tr><td style="width: 60%;"><b>{{#str}} total {{/str}}</b></td><td colspan="2" style="width: 40%;"><b>{{creditstext}}</b></td></tr>
 </tbody>
 </table>
-{{#hasskills}}<h3>{{#str}} skills, format_atlas {{/str}}</h3><ul>{{#skills}}<li>{{label}} {{code}}</li>{{/skills}}</ul>{{/hasskills}}
-{{#haswork}}<h3>{{#str}} record_work, format_atlas {{/str}}</h3><ul>{{#work}}<li>{{name}} ({{percent}})</li>{{/work}}</ul>{{/haswork}}
-<p>{{#str}} record_check, format_atlas {{/str}}<br>{{verify}}<br>SHA-256: {{fingerprint}}</p>
+{{#hasskills}}<h3 style="font-size: 12pt;">{{#str}} skills, format_atlas {{/str}}</h3><ul>{{#skills}}<li>{{label}} {{code}}</li>{{/skills}}</ul>{{/hasskills}}
+{{#haswork}}<h3 style="font-size: 12pt;">{{#str}} record_work, format_atlas {{/str}}</h3><ul>{{#work}}<li>{{name}} ({{percent}})</li>{{/work}}</ul>{{/haswork}}
+<h3 style="font-size: 12pt;">{{#str}} record_check, format_atlas {{/str}}</h3>
+<p style="font-size: 9pt; color: #555555;">{{verify}}<br>SHA-256: {{fingerprint}}</p>
 </div>

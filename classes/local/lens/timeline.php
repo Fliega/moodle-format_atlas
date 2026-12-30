@@ -67,7 +67,8 @@ final class timeline extends lens {
         $entries = $undated = [];
         foreach ($this->cards($output)->all(0) as $card) {
             if ($card['starttime']) {
-                $entries[] = $this->entry($card['starttime'], 'section', $card['name'], $card['url'], $card['state'], $now, $card);
+                $entry = $this->entry($card['starttime'], 'section', $card['name'], $card['url'], $card['state'], $now, $card);
+                $entries[] = ['statelabel' => $card['statelabel']] + $entry;
             }
             foreach ($card['cms'] as $cm) {
                 if ($cm['duetime']) {

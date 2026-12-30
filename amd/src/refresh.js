@@ -26,7 +26,7 @@
 import {getString} from 'core/str';
 import Modal from 'core/modal';
 import ModalEvents from 'core/modal_events';
-import Notification from 'core/notification';
+import {fail} from 'format_atlas/fail';
 import Pending from 'core/pending';
 import Templates from 'core/templates';
 import {consent} from 'format_atlas/ai';
@@ -191,7 +191,7 @@ export const open = async(courseid, sectionid, opener) => {
             await show(box, cards, 0);
         }
     } catch (error) {
-        Notification.exception(error);
+        fail(error);
     }
     pending.resolve();
 };

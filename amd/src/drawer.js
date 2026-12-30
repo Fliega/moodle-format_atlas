@@ -27,6 +27,7 @@ import * as FocusLock from 'core/local/aria/focuslock';
 import {getString} from 'core/str';
 import {add as addToast} from 'core/toast';
 import Notification from 'core/notification';
+import {fail} from 'format_atlas/fail';
 import Pending from 'core/pending';
 import Templates from 'core/templates';
 import {countdown} from 'format_atlas/live';
@@ -94,7 +95,7 @@ export const open = async(courseid, sectionid, button = null) => {
         overlay?.querySelector('[data-atlas-drawer="close"]')?.focus();
     } catch (error) {
         close();
-        Notification.exception(error);
+        fail(error);
     }
     pending.resolve();
 };
@@ -123,7 +124,7 @@ const run = async(control, action, message = '') => {
         buttons.forEach((button) => {
             button.disabled = false;
         });
-        Notification.exception(error);
+        fail(error);
     }
     pending.resolve();
 };

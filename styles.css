@@ -914,9 +914,10 @@
 
 /* Command search. */
 
+/* Above the page and its navigation, below the windows of Moodle, which open from here as well. */
 .format-atlas-root.atlas-overlay {
     position: fixed;
-    z-index: 1060;
+    z-index: 1045;
     display: flex;
     align-items: flex-start;
     justify-content: center;
@@ -995,7 +996,7 @@
 
 .format-atlas-ruler {
     position: fixed;
-    z-index: 1040;
+    z-index: 1046;
     inset-inline: 0;
     height: 2.75rem;
     margin-top: -1.375rem;
@@ -1540,6 +1541,7 @@ body.atlas-noscroll {
 
 .format-atlas-root .atlas-hint,
 .format-atlas-root .atlas-catchup,
+.format-atlas-root .atlas-repeat,
 .format-atlas-root .atlas-teams {
     margin-bottom: 1.25rem;
 }
@@ -1849,4 +1851,44 @@ body.atlas-noscroll {
 .format-atlas-root .atlas-screen-grid + .atlas-panel,
 .format-atlas-root.atlas-page h2 {
     margin-bottom: 1rem;
+}
+
+/* Message for a failed request. */
+
+.format-atlas-root.atlas-fail {
+    position: fixed;
+    top: 4.5rem;
+    z-index: 1046;
+    display: flex;
+    gap: 0.75rem;
+    align-items: flex-start;
+    width: 32rem;
+    max-width: calc(100vw - 2rem);
+    padding: 0.75rem 1rem;
+    color: var(--atlas-text);
+    background: var(--atlas-surface);
+    border: 1px solid var(--atlas-risk);
+    border-inline-start-width: 4px;
+    border-radius: var(--atlas-radius);
+    box-shadow: var(--atlas-shadow-lifted);
+    inset-inline-start: 50%;
+    transform: translateX(-50%);
+}
+
+[dir="rtl"] .format-atlas-root.atlas-fail {
+    transform: translateX(50%);
+}
+
+.format-atlas-root.atlas-fail > span {
+    flex: 1;
+}
+
+.format-atlas-root.atlas-fail.is-inside {
+    position: sticky;
+    top: 0.5rem;
+    z-index: 3;
+    width: auto;
+    margin: 0.75rem;
+    transform: none;
+    inset-inline-start: auto;
 }

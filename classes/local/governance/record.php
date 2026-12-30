@@ -258,12 +258,42 @@ final class record {
         $pdf->setPrintFooter(false);
         $pdf->SetMargins(20, 20, 20);
         $pdf->SetAutoPageBreak(true, 20);
-        $pdf->setCellPaddings(1, 1, 1, 1);
         $pdf->setRTL(right_to_left());
+        // The PDF library knows this attribute only, not the padding of styles.
+        $html = str_replace('<table>', '<table cellpadding="6">', self::pdf_html($document));
+        $pdf->SetFont(self::pdf_font($html), '', 10);
+        $spaces = ['h1' => [0, 1], 'h2' => [2, 1], 'h3' => [5, 1], 'p' => [1, 2], 'ul' => [0, 0], 'div' => [0, 0]];
+        $pdf->setHtmlVSpace(array_map(fn(array $space): array => [
+            ['h' => $space[0], 'n' => 1], ['h' => $space[1], 'n' => 1],
+        ], $spaces));
         $pdf->AddPage();
-        $pdf->writeHTML(self::pdf_html($document), true, false, true);
-        $pdf->write2DBarcode($document['verify'], 'QRCODE,M', '', '', 26, 26);
+        $pdf->writeHTML($html, true, false, true);
+        $pdf->write2DBarcode($document['verify'], 'QRCODE,M', '', $pdf->GetY() + 2, 28, 28);
         return $pdf->Output('', 'S');
+    }
+
+    /**
+     * Font of the PDF that has the letters of the text. A font chosen by the site comes first.
+     *
+     * @param string $text Text of the record.
+     * @return string
+     */
+    private static function pdf_font(string $text): string {
+        global $CFG;
+        if (!empty($CFG->pdfexportfont)) {
+            return $CFG->pdfexportfont;
+        }
+        $fonts = [
+            'hysmyeongjostdmedium' => '\p{Hangul}',
+            'kozminproregular' => '\p{Hiragana}\p{Katakana}\p{Han}',
+            'freeserif' => '\p{Arabic}\p{Hebrew}\p{Devanagari}\p{Bengali}\p{Tamil}\p{Thai}',
+        ];
+        foreach ($fonts as $font => $letters) {
+            if (preg_match("/[{$letters}]/u", $text)) {
+                return $font;
+            }
+        }
+        return 'freesans';
     }
 
     /**

@@ -26,6 +26,7 @@
 import {getString} from 'core/str';
 import {add as addToast} from 'core/toast';
 import Notification from 'core/notification';
+import {fail} from 'format_atlas/fail';
 import Pending from 'core/pending';
 import Templates from 'core/templates';
 import {consent} from 'format_atlas/ai';
@@ -99,7 +100,7 @@ const signal = async(courseid, button) => {
         buttons.forEach((other) => other.setAttribute('aria-pressed', String(other.dataset.atlasSignal === stored)));
         addToast(await getString(stored ? 'signal_thanks' : 'signal_removed', 'format_atlas'));
     } catch (error) {
-        Notification.exception(error);
+        fail(error);
     }
     buttons.forEach((other) => {
         other.disabled = false;
@@ -131,7 +132,7 @@ const heal = async(courseid, button) => {
         window.location.reload();
     } catch (error) {
         button.disabled = false;
-        Notification.exception(error);
+        fail(error);
     }
 };
 
@@ -149,7 +150,7 @@ const confirm = async(courseid, button) => {
         await Templates.replaceNode(button.closest('[data-atlas="signoff"]'), html, '');
     } catch (error) {
         button.disabled = false;
-        Notification.exception(error);
+        fail(error);
     }
     pending.resolve();
 };
@@ -173,7 +174,7 @@ const summarise = async(courseid, button) => {
             button.remove();
         }
     } catch (error) {
-        Notification.exception(error);
+        fail(error);
     }
     button.disabled = false;
 };

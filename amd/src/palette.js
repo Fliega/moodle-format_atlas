@@ -23,7 +23,7 @@
  */
 
 import * as FocusLock from 'core/local/aria/focuslock';
-import Notification from 'core/notification';
+import {fail} from 'format_atlas/fail';
 import Pending from 'core/pending';
 import Templates from 'core/templates';
 import {call} from 'format_atlas/repository';
@@ -205,7 +205,7 @@ export const open = async(courseid, showLens) => {
         FocusLock.trapFocus(overlay.querySelector('[role="dialog"]'));
         input.focus();
     } catch (error) {
-        Notification.exception(error);
+        fail(error);
     }
     pending.resolve();
 };
