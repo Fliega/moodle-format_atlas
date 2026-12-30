@@ -2,7 +2,7 @@
 
 ## Name
 
-Atlas Course Format: cards, timeline, learning paths and mastery
+Atlas Course Format: cards, timeline and learning paths
 
 ## Short summary
 
