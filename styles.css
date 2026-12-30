@@ -1289,6 +1289,11 @@
     cursor: pointer;
 }
 
+.format-atlas-root .atlas-choice > input {
+    flex: none;
+    margin-top: 0.35rem;
+}
+
 .format-atlas-root .atlas-choice:hover {
     border-color: var(--atlas-accent);
 }

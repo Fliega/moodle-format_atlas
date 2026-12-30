@@ -108,7 +108,7 @@ About 15 minutes.
 
 ## Failures
 
-- [ ] TP-60 Switch the network off while asking a question. A message above the panel says that the server cannot be reached, also on a phone, and the text is still in the field. With the network back, *Send* works.
+- [ ] TP-60 Switch the network off while asking a question. A message above the panel says that the server cannot be reached, also on a phone, and the text is still in the field. With the network back, *Send* works. The same message appears when the server answers with status 503, and after 30 seconds when it does not answer at all.
 - [ ] TP-61 Messages to an address that answers with an error are sent again, at most five times.
 - [ ] TP-62 Log out in another tab, then use a button in the first: a message, no endless waiting.
 - [ ] TP-66 Delete an own question on a phone: the window that asks lies above the panel.
@@ -148,6 +148,8 @@ running:
 | Course page, learner | 0.12 seconds (median of 5) |
 | Course page, teacher | 0.15 seconds |
 | Insights | 0.11 seconds |
+| Database reads of the course page, 12 and 50 sections | 37 to 41 for every view, the same for both sizes |
+| First view after a change of the course, 12 and 50 sections | 97 and 211 reads |
 | Daily task for all courses | 0.6 seconds |
 | Sealing 4,701 entries, checking them | 0.4 and 0.1 seconds |
 | Backup and restore with, without users | 87 and 2 seconds |
