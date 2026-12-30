@@ -65,7 +65,7 @@ If your site has an AI provider set up in Moodle, it can turn a syllabus into an
 
 ### Tests
 
-Version 1.0.0 was checked with 94 unit tests on Moodle 4.5 and 5.3 (PostgreSQL, MariaDB and MySQL), 17 browser scenarios with accessibility checks, and a course with 300 learners. These figures do not replace a trial on your own site.
+Version 1.0.1 was checked with 95 unit tests on Moodle 4.5 and 5.3 (PostgreSQL, MariaDB and MySQL), 18 browser scenarios with accessibility checks, and before the first release with a course of 300 learners. These figures do not replace a trial on your own site.
 
 ### Related course formats
 

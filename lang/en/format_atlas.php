@@ -20,7 +20,7 @@
  * @package    format_atlas
  * @category   string
  * @author     Fliega
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
@@ -67,6 +67,15 @@ $string['auditcolumn_item'] = 'Section or activity';
 $string['auditcolumn_person'] = 'Person';
 $string['auditcolumn_seal'] = 'Seal';
 $string['auditcolumn_time'] = 'Time';
+$string['auditdetail_byother'] = 'set by another person';
+$string['auditdetail_changed'] = 'changed in the master course but kept here: {$a}';
+$string['auditdetail_cleared'] = 'work of learners removed';
+$string['auditdetail_created'] = 'new: {$a}';
+$string['auditdetail_days'] = 'dates moved by {$a} days';
+$string['auditdetail_fingerprint'] = 'fingerprint {$a}';
+$string['auditdetail_replaced'] = 'replaced: {$a}';
+$string['auditdetail_sections'] = 'sections: {$a}';
+$string['auditdetail_version'] = 'version {$a}';
 $string['auditlog'] = 'Audit log';
 $string['auditlog_help'] = 'Keeps completions, sign-offs and test-outs as sealed entries, so that later changes can be noticed.';
 $string['backtocourse'] = 'Course';
@@ -241,6 +250,7 @@ $string['feed_renewed'] = 'The old address does not work any more.';
 $string['feed_secret'] = 'Keep this address to yourself. Whoever has it sees your dates in this course.';
 $string['feed_subscribe'] = 'Dates in your calendar';
 $string['feed_text'] = 'Add this address to your calendar program. It shows all dates of this course and keeps them up to date.';
+$string['focus_empty'] = 'There is no activity to open here yet.';
 $string['frommaster'] = 'From the master course';
 $string['gradedwork'] = 'Graded work and due dates';
 $string['heal_pin'] = 'Pin the best answer';

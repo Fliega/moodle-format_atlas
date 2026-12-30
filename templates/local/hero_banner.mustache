@@ -20,7 +20,7 @@
     @copyright 2026 Fliega
     @license http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
 
-    Banner with the next thing to do.
+    Banner with the next thing to do. A course without progress tracking has none.
 
     Example context (json):
     {
@@ -28,6 +28,7 @@
         "next": {"name": "Bayes networks", "type": "Page", "url": "#", "hasminutes": true, "minutes": "12 min"}
     }
 }}
+{{#tracked}}
 <section class="atlas-hero" aria-label="{{#str}} hero, format_atlas {{/str}}">
     <div class="atlas-hero-main">
         {{#finished}}
@@ -50,7 +51,6 @@
     <div class="atlas-hero-actions">
         {{#next}}<a class="btn btn-primary" href="{{url}}">{{#str}} hero_open, format_atlas {{/str}}</a>{{/next}}
     </div>
-    {{#tracked}}
     <div class="atlas-hero-progress">
         <div class="progress" role="progressbar" aria-valuenow="{{percent}}" aria-valuemin="0" aria-valuemax="100"
              aria-label="{{#str}} courseprogress, format_atlas {{/str}}">
@@ -58,5 +58,5 @@
         </div>
         <span class="small">{{#str}} doneof, format_atlas, {"done": {{done}}, "total": {{total}} } {{/str}}</span>
     </div>
-    {{/tracked}}
 </section>
+{{/tracked}}

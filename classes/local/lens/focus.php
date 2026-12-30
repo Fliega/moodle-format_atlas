@@ -26,7 +26,7 @@ use renderer_base;
  *
  * @package    format_atlas
  * @author     Fliega
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 final class focus extends lens {
@@ -79,7 +79,11 @@ final class focus extends lens {
         $cm = $this->current();
         if (!$cm) {
             $progress = $this->learner->course_progress();
-            return ['nothing' => true, 'alldone' => $progress['total'] > 0 && $progress['done'] === $progress['total']];
+            return [
+                'nothing' => true,
+                'empty' => !$progress['total'],
+                'alldone' => $progress['total'] > 0 && $progress['done'] === $progress['total'],
+            ];
         }
         $cards = $this->cards($output);
         $sectionid = $this->learner->map['cms'][(int) $cm->id]['sectionid'];

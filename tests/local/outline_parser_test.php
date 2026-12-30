@@ -25,7 +25,7 @@ use format_atlas\local\magic\outline_parser;
  *
  * @package    format_atlas
  * @author     Fliega
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  * @covers \format_atlas\local\magic\outline_parser
  */

@@ -55,8 +55,33 @@ Feature: Learning in an atlas course
   Scenario: Searching with the keyboard
     Given I am on the "C1" "Course" page logged in as "student1"
     When I click on "Search the course" "button"
+    And I set the field "Section, activity, topic or tool" to "zzzz"
+    And I press "Enter" in the course search without a script error
+    And I press "ArrowDown" in the course search without a script error
     And I set the field "Section, activity, topic or tool" to "bayes"
     Then I should see "Bayes networks" in the "#atlas-palette-list" "css_element"
     And I should not see "Final report" in the "#atlas-palette-list" "css_element"
     When I press the enter key
     Then I should see "Prior and data"
+
+  Scenario: A course without progress tracking names no next activity
+    Given the following "courses" exist:
+      | fullname | shortname | format | numsections | enablecompletion | initsections |
+      | Reading  | C2        | atlas  | 1           | 0                | 1            |
+      | Later    | C3        | atlas  | 1           | 0                | 1            |
+    And the following "course enrolments" exist:
+      | user     | course | role    |
+      | student1 | C2     | student |
+      | student1 | C3     | student |
+    And the following "activities" exist:
+      | activity | name        | course | section |
+      | page     | First steps | C2     | 1       |
+    When I am on the "C2" "Course" page logged in as "student1"
+    Then I should see "First steps" in the ".atlas-grid" "css_element"
+    And ".atlas-hero" "css_element" should not exist
+    And I should not see "There is nothing to do at the moment."
+    When I click on "Focus" "link" in the ".atlas-lensbar" "css_element"
+    Then I should see "Test page content"
+    When I am on the "C3" "Course" page
+    And I click on "Focus" "link" in the ".atlas-lensbar" "css_element"
+    Then I should see "There is no activity to open here yet."

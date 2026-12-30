@@ -26,7 +26,7 @@ use Behat\Mink\Exception\ExpectationException;
  *
  * @package    format_atlas
  * @author     Fliega
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class behat_format_atlas extends behat_base {
@@ -62,5 +62,28 @@ class behat_format_atlas extends behat_base {
         $record = get_course($this->get_course_id($course));
         $person = $DB->get_record('user', ['username' => $user], '*', MUST_EXIST);
         behat_util::get_data_generator()->get_plugin_generator('format_atlas')->finish_section($record, $number, $person);
+    }
+
+    /**
+     * Presses a key in the course search and looks for errors of scripts: the browser reports them nowhere else.
+     *
+     * @When /^I press "(?P<key>Enter|ArrowDown|ArrowUp)" in the course search without a script error$/
+     * @param string $key Name of the key in the browser.
+     */
+    public function i_press_in_the_course_search(string $key): void {
+        $message = $this->evaluate_script("(function() {
+            var found = '';
+            var listen = function(event) {
+                found = event.message;
+            };
+            window.addEventListener('error', listen);
+            document.querySelector('.atlas-palette input')
+                .dispatchEvent(new KeyboardEvent('keydown', {key: '{$key}', bubbles: true, cancelable: true}));
+            window.removeEventListener('error', listen);
+            return found;
+        })()");
+        if ($message !== '') {
+            throw new ExpectationException("The key {$key} caused: {$message}", $this->getSession());
+        }
     }
 }

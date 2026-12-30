@@ -43,7 +43,7 @@ use format_atlas\local\governance\signoff;
  *
  * @package    format_atlas
  * @author     Fliega
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  * @covers \format_atlas\local\governance\audit_log
  * @covers \format_atlas\local\governance\blueprint
@@ -141,6 +141,28 @@ final class governance_test extends \advanced_testcase {
         $this->assertSame((int) $third->id, audit_log::verify($courseid)['broken']);
         $this->expectException(\coding_exception::class);
         audit_log::add($courseid, 0, 'nonsense', 0);
+    }
+
+    /**
+     * Details of an entry are shown in words, while the stored form stays as it is.
+     */
+    public function test_audit_log_details(): void {
+        global $DB;
+        $courseid = (int) $this->course->id;
+        $modinfo = get_fast_modinfo($courseid);
+        $modinfo->get_cms();
+        $describe = function (array $details) use ($DB, $courseid, $modinfo): string {
+            audit_log::add($courseid, 0, 'synced', 0, $details);
+            $rows = audit_log::rows($courseid, 0, 1);
+            $row = $rows->current();
+            $rows->close();
+            $this->assertEquals($details, json_decode($row->metadata_json, true));
+            return audit_log::describe($row, $modinfo)['details'];
+        };
+        $this->assertSame('', $describe(['state' => COMPLETION_COMPLETE, 'byother' => 0]));
+        $this->assertSame('set by another person', $describe(['state' => COMPLETION_COMPLETE, 'byother' => 1]));
+        $this->assertSame('replaced: 2, version 7', $describe(['replaced' => 2, 'version' => 7]));
+        $this->assertSame('dates moved by 0 days', $describe(['days' => 0, 'cleared' => 0]));
     }
 
     /**

@@ -28,7 +28,7 @@ use stdClass;
  *
  * @package    format_atlas
  * @author     Fliega
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 final class audit_log {
@@ -251,14 +251,38 @@ final class audit_log {
             ),
             'event' => get_string('audit_' . $row->event_key, 'format_atlas'),
             'item' => $item,
-            'details' => implode(', ', array_map(
-                fn(string $key, $value): string => $key . ': ' . (is_scalar($value) ? $value : json_encode($value)),
-                array_keys($details = (array) json_decode((string) $row->metadata_json, true)),
-                $details
-            )),
+            'details' => self::details((array) json_decode((string) $row->metadata_json, true), $modinfo),
             'fingerprint' => $row->payload_hash,
             'seal' => (string) $row->seal_hash,
             'imported' => (bool) $row->is_imported,
         ];
+    }
+
+    /**
+     * The details of an entry in words. The stored form stays as it is, because the fingerprint covers it.
+     *
+     * @param array $metadata Details as they are stored.
+     * @param \course_modinfo $modinfo Course.
+     * @return string
+     */
+    private static function details(array $metadata, \course_modinfo $modinfo): string {
+        $parts = [];
+        foreach ($metadata as $key => $value) {
+            $value = is_scalar($value) ? $value : json_encode($value);
+            $parts[] = match ((string) $key) {
+                'state' => match ((int) $value) {
+                    COMPLETION_COMPLETE_PASS => get_string('completion-pass', 'core_completion'),
+                    COMPLETION_COMPLETE_FAIL => get_string('completion-fail', 'core_completion'),
+                    default => '',
+                },
+                'byother' => $value ? get_string('auditdetail_byother', 'format_atlas') : '',
+                'cleared' => $value ? get_string('auditdetail_cleared', 'format_atlas') : '',
+                'cmid' => isset($modinfo->cms[$value]) ? $modinfo->cms[$value]->get_formatted_name(['escape' => false]) : '',
+                'sections', 'created', 'replaced', 'changed', 'days', 'version', 'fingerprint' =>
+                    get_string('auditdetail_' . $key, 'format_atlas', $value),
+                default => $key . ': ' . $value,
+            };
+        }
+        return implode(', ', array_filter($parts, fn(string $part): bool => $part !== ''));
     }
 }
