@@ -9,7 +9,7 @@ master courses for institutions.
 ![Moodle 4.5 to 5.3](https://img.shields.io/badge/Moodle-4.5%20to%205.3-f98012)
 [![License: GPL v3 or later](https://img.shields.io/badge/license-GPL--3.0--or--later-blue)](LICENSE)
 
-[Features](#features) · [Compatibility](#compatibility) · [Installation](#installation) · [Guide](docs/GUIDE.md) ·
+[Features](#features) · [Which format fits](#which-course-format-fits) · [Compatibility](#compatibility) · [Installation](#installation) · [Guide](docs/GUIDE.md) ·
 [Changelog](CHANGELOG.md) · [Support](SUPPORT.md)
 
 ![Course page of a learner with the next activity, review questions and section cards](docs/screenshots/cards.png)
@@ -77,12 +77,18 @@ whole site.
 
 ## Which course format fits
 
-| You need | Consider |
-| --- | --- |
-| Several views, review questions, insights and shared master sections in one format | Atlas |
-| A map that teachers draw themselves, with experience points, tiers and badges | [Skill tree](https://github.com/Fliega/moodle-format_skilltree) |
-| One path of activities with points, a leaderboard and team challenges | [Pathway Map](https://github.com/Fliega/moodle-format_pathway) |
-| Only a different look of the section list | Formats such as Tiles, Grid or Onetopic |
+Three course formats by the same author cover different needs:
+
+| You need | Format | What it offers | Moodle |
+| --- | --- | --- | --- |
+| Several views of one course, with insights for teachers | **Atlas** (this format) | Cards, syllabus, timeline, focus view and skill map; mastery and review questions from quiz answers; rules between sections; master courses and learner records | 4.5 to 5.3 |
+| A map of sections that teachers draw, with prerequisites | [Skill Tree](https://github.com/Fliega/moodle-format_skilltree) | Auto-Build from an existing course, side-quests, testing out, experience points, tiers with badges, map templates, a source for custom reports | 4.5 to 5.3 |
+| One path of activities with points and rewards | [Pathway Map](https://github.com/Fliega/moodle-format_pathway) | Experience points, levels, streaks, a review queue, study plans, an optional leaderboard, team challenges and a teacher dashboard | 5.0 to 5.3 |
+
+They are separate plugins, and none of them needs another. Several can be installed on one site; each course uses one format.
+Sections, activities, grades and completion stay when a course changes its format. Points, maps and settings of a format are
+not carried over to another one. If only the look of the section list should change, formats such as Tiles, Grid or Onetopic
+are enough.
 
 ## Compatibility
 
@@ -93,7 +99,7 @@ whole site.
 | Moodle | 4.5 LTS to 5.3 LTS |
 | PHP | 8.1 or later, as required by the Moodle release |
 | Databases | PostgreSQL, MariaDB and MySQL (tested) |
-| Release | 1.0.0 (stable) |
+| Release | 1.0.1 (stable) |
 | Dependencies | None. PDF outlines need Ghostscript; help from AI needs an AI provider set up in Moodle. |
 
 ## Quality

@@ -69,8 +69,10 @@ Version 1.0.1 was checked with 95 unit tests on Moodle 4.5 and 5.3 (PostgreSQL, 
 
 ### Related course formats
 
-- Skill tree (format_skilltree): a map that teachers draw themselves, with experience points, tiers and badges. Optional.
-- Pathway Map (format_pathway): one path of activities with points, a leaderboard and team challenges. Optional.
+- Skill tree (format_skilltree): a map of sections that teachers draw themselves, with prerequisites, experience points, tiers and badges. Moodle 4.5 to 5.3. Optional.
+- Pathway Map (format_pathway): one path of activities with points, streaks, a review queue, a leaderboard and team challenges. Moodle 5.0 to 5.3. Optional.
+
+Each is a separate plugin and works without the others.
 
 ## Tags
 
