@@ -32,7 +32,7 @@
 }}
 <h2 class="atlas-sr">{{#str}} lens_focus, format_atlas {{/str}}</h2>
 {{#nothing}}
-<p class="atlas-empty">{{#alldone}}{{#str}} hero_finished, format_atlas {{/str}}{{/alldone}}{{^alldone}}{{#str}} hero_nothing, format_atlas {{/str}}{{/alldone}}</p>
+<p class="atlas-empty">{{#alldone}}{{#str}} hero_finished, format_atlas {{/str}}{{/alldone}}{{#empty}}{{#str}} focus_empty, format_atlas {{/str}}{{/empty}}{{^alldone}}{{^empty}}{{#str}} hero_nothing, format_atlas {{/str}}{{/empty}}{{/alldone}}</p>
 {{/nothing}}
 {{#current}}
 <div class="atlas-focus" data-atlas="focus" data-cmid="{{id}}" data-sectionid="{{sectionid}}" data-inline="{{#content}}1{{/content}}">

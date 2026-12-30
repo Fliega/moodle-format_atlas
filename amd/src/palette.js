@@ -18,7 +18,7 @@
  *
  * @module     format_atlas/palette
  * @author     Fliega
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
@@ -34,6 +34,7 @@ let entries = null;
 let overlay = null;
 let opener = null;
 let shown = [];
+let listener = null;
 let current = 0;
 
 /**
@@ -75,6 +76,7 @@ export const score = (text, query) => {
 const close = () => {
     if (overlay) {
         FocusLock.untrapFocus();
+        window.removeEventListener('keydown', listener, true);
         overlay.remove();
         overlay = null;
         opener?.focus();
@@ -192,7 +194,9 @@ export const open = async(courseid, showLens) => {
         document.body.append(overlay);
         const input = overlay.querySelector('input');
         input.addEventListener('input', () => draw(input.value));
-        overlay.addEventListener('keydown', (event) => onKey(event, showLens));
+        // Boost handles the keys of every combobox on its way down to the field, and fails without an option of its own.
+        listener = (event) => overlay.contains(event.target) && onKey(event, showLens);
+        window.addEventListener('keydown', listener, true);
         overlay.addEventListener('click', (event) => {
             const option = event.target.closest('[role="option"]');
             if (option) {

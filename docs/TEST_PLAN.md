@@ -72,6 +72,11 @@ About 15 minutes.
 - [ ] TP-18 *Calendar feed*: add the address to a calendar program. A new address stops the old one.
 - [ ] TP-19 *Course recap*: figures fit to the study of that person. The picture can be saved.
 
+- [ ] TP-34 Ctrl+K, type "zzzz", then Enter and the arrow keys: nothing opens, and the browser console stays empty. Then type "bayes"
+  and press Enter: the result opens. Case of version 1.0.1. *Automatic: learner.feature*
+- [ ] TP-35 A course without completion tracking has no banner above the cards, and *Focus* opens the first activity. In a
+  course without activities, *Focus* says "There is no activity to open here yet". Case of version 1.0.1. *Automatic: learner.feature*
+
 ## Teachers
 
 - [ ] TP-20 New course, *Set up the course*, paste an outline of 14 weeks. The preview and the result are the same.
@@ -95,6 +100,8 @@ About 15 minutes.
 - [ ] TP-41 Unlink it. The sections stay and can be edited again.
 - [ ] TP-42 *Audit log*: change one entry in the database. The page names the place where the chain is broken.
 - [ ] TP-43 Download the audit log as CSV and open it in a spreadsheet. No cell starts a formula.
+- [ ] TP-46 Mark an activity as done for a learner in the completion report, then look at the entry in the *Audit log*: the details say
+  "set by another person". Case of version 1.0.1. *Automatic: governance_test.php*
 - [ ] TP-44 A parent with a role for one learner sees that person only, without grades and answers.
 - [ ] TP-45 Sign-off: a learner confirms a section; the entry is in the audit log.
 

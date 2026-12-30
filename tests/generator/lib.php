@@ -24,7 +24,7 @@ use format_atlas\local\section_meta;
  *
  * @package    format_atlas
  * @author     Fliega
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class format_atlas_generator extends component_generator_base {

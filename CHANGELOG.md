@@ -4,6 +4,16 @@ All notable changes to this project are documented in this file. The format is b
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses
 [semantic versioning](https://semver.org/spec/v2.0.0.html).
 
+## 1.0.1
+
+### Fixed
+
+- Audit log: the column with details showed internal names such as "byother: 1". It now uses words. The stored entries and their
+  seal are unchanged.
+- Course search: Enter or an arrow key without a result caused a script error in Moodle's own menu code.
+- Courses without progress tracking said "There is nothing to do at the moment." The banner is now left out there. The focus
+  view of a course without activities says that there is no activity to open yet.
+
 ## 1.0.0
 
 First release, for Moodle 4.5 to 5.3.
