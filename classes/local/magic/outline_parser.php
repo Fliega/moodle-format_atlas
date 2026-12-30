@@ -169,7 +169,8 @@ final class outline_parser {
             $name = $match[1];
         }
         return [
-            'name' => text::plain($name, 200),
+            // A dash without a duration behind it is no part of the name.
+            'name' => preg_replace('/\s+[-–—:]+$/u', '', text::plain($name, 200)) ?? '',
             'minutes' => $minutes,
             'role' => self::role($name),
             'outcomes' => '',

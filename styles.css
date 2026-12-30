@@ -1,4 +1,10 @@
-/* Atlas course format. All selectors start with a class of this plugin, so nothing else on the page changes. */
+/**
+ * Atlas course format. All selectors start with a class of this plugin, so nothing else on the page changes.
+ *
+ * @package    format_atlas
+ * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
 
 .format-atlas-root {
     --atlas-surface: var(--bs-body-bg, #fff);
@@ -1287,6 +1293,11 @@
     border: 1px solid var(--atlas-border);
     border-radius: var(--atlas-radius-small);
     cursor: pointer;
+}
+
+.format-atlas-root .atlas-choice > input {
+    flex: none;
+    margin-top: 0.35rem;
 }
 
 .format-atlas-root .atlas-choice:hover {
