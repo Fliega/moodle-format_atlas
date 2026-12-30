@@ -92,7 +92,7 @@ whole site.
 | Install path | `course/format/atlas` |
 | Moodle | 4.5 LTS to 5.3 LTS |
 | PHP | 8.1 or later, as required by the Moodle release |
-| Databases | PostgreSQL and MariaDB (tested) |
+| Databases | PostgreSQL, MariaDB and MySQL (tested) |
 | Release | 1.0.0 (stable) |
 | Dependencies | None. PDF outlines need Ghostscript; help from AI needs an AI provider set up in Moodle. |
 

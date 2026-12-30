@@ -6,7 +6,7 @@ Copy this file, fill in the line above and tick the boxes in the copy. The numbe
 
 ## Setup
 
-- Moodle 4.5 to 5.3 with developer debugging, PHP 8.1 or later, PostgreSQL or MariaDB
+- Moodle 4.5 to 5.3 with developer debugging, PHP 8.1 or later, PostgreSQL, MariaDB or MySQL
 - The plugin in `course/format/atlas` (`public/course/format/atlas` from Moodle 5.1 on)
 - Completion tracking and messaging switched on for the site
 - Cron, or the tasks by hand: `php admin/cli/cron.php`
