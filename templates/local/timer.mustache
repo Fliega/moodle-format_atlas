@@ -1,0 +1,38 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template format_atlas/local/timer
+
+    Study timer with quiet background sound.
+
+    Example context (json):
+    {}
+}}
+<section class="atlas-panel atlas-timer" data-atlas="timer" aria-label="{{#str}} timer, format_atlas {{/str}}">
+    <p class="atlas-timer-phase" data-atlas="timer-phase">{{#str}} timer_study, format_atlas {{/str}}</p>
+    <p class="atlas-timer-clock" data-atlas="timer-clock" role="timer">25:00</p>
+    <div class="d-flex flex-wrap atlas-gap">
+        <button type="button" class="btn btn-primary btn-sm" data-atlas-action="timer-toggle">{{#str}} timer_start, format_atlas {{/str}}</button>
+        <button type="button" class="btn btn-outline-secondary btn-sm" data-atlas-action="timer-reset">{{#str}} reset {{/str}}</button>
+    </div>
+    <label class="small mt-3" for="atlas-sound">{{#str}} sound, format_atlas {{/str}}</label>
+    <select class="form-control form-select form-select-sm" id="atlas-sound" data-atlas="sound">
+        <option value="">{{#str}} sound_off, format_atlas {{/str}}</option>
+        <option value="brown">{{#str}} sound_brown, format_atlas {{/str}}</option>
+        <option value="rain">{{#str}} sound_rain, format_atlas {{/str}}</option>
+    </select>
+</section>

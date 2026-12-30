@@ -1,0 +1,73 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template format_atlas/lenses/timeline
+
+    Sections and due dates in the order of time.
+
+    Example context (json):
+    {
+        "hasentries": true, "percent": 40, "hasmedian": true, "median": 55, "overdue": 1, "feedurl": "#", "hasundated": false,
+        "undated": [],
+        "entries": [
+            {"date": "Monday, 2 May 2026", "issection": true, "name": "Bayes networks", "url": "#", "state": "active", "statelabel": "In progress"},
+            {"istoday": true, "date": "Tuesday, 3 May 2026"},
+            {"date": "Friday, 6 May 2026", "isdue": true, "name": "Quiz 1", "url": "#", "state": "open", "statelabel": "Open", "sectionname": "Bayes networks"}
+        ]
+    }
+}}
+<h2 class="atlas-sr">{{#str}} lens_timeline, format_atlas {{/str}}</h2>
+<div class="atlas-track">
+    <div class="atlas-track-line" aria-hidden="true">
+        <span class="atlas-track-own" style="width: {{percent}}%"></span>
+        {{#hasmedian}}<span class="atlas-track-median" style="inset-inline-start: {{median}}%"></span>{{/hasmedian}}
+    </div>
+    <ul class="atlas-legend list-unstyled">
+        <li><span class="atlas-key atlas-key-own" aria-hidden="true"></span>{{#str}} ownprogress, format_atlas, {{percent}} {{/str}}</li>
+        {{#hasmedian}}<li><span class="atlas-key atlas-key-median" aria-hidden="true"></span>{{#str}} medianprogress, format_atlas, {{median}} {{/str}}</li>{{/hasmedian}}
+        {{#overdue}}<li class="atlas-overdue"><i class="icon fa fa-triangle-exclamation" aria-hidden="true"></i>{{#str}} overduecount, format_atlas, {{overdue}} {{/str}}</li>{{/overdue}}
+        <li class="ms-auto"><a href="{{feedurl}}">{{#str}} feed_subscribe, format_atlas {{/str}}</a></li>
+    </ul>
+</div>
+{{#hasentries}}
+<ol class="atlas-timeline list-unstyled">
+    {{#entries}}
+    {{#istoday}}
+    <li class="atlas-moment is-today"><span class="atlas-moment-date">{{date}}</span><strong>{{#str}} today, format_atlas {{/str}}</strong></li>
+    {{/istoday}}
+    {{^istoday}}
+    <li class="atlas-moment is-{{state}}{{#issection}} is-section{{/issection}}">
+        <span class="atlas-moment-date">{{date}}</span>
+        <span class="atlas-moment-body">
+            {{#isdue}}<span class="small atlas-muted d-block">{{sectionname}}</span>{{/isdue}}
+            {{#url}}<a href="{{url}}">{{name}}</a>{{/url}}{{^url}}{{name}}{{/url}}
+            <span class="atlas-state"><span class="atlas-dot" aria-hidden="true"></span>{{#isdue}}{{#str}} due, format_atlas {{/str}} <span aria-hidden="true">&middot;</span> {{/isdue}}{{statelabel}}</span>
+        </span>
+    </li>
+    {{/istoday}}
+    {{/entries}}
+</ol>
+{{/hasentries}}
+{{^hasentries}}<p class="atlas-empty">{{#str}} nodates, format_atlas {{/str}}</p>{{/hasentries}}
+{{#hasundated}}
+<h3 class="h5">{{#str}} withoutdate, format_atlas {{/str}}</h3>
+<ul class="atlas-undated list-unstyled">
+    {{#undated}}
+    <li class="atlas-pill is-{{state}}"><span class="atlas-dot" aria-hidden="true"></span>{{#canopen}}<a href="{{url}}">{{name}}</a>{{/canopen}}{{^canopen}}{{name}}{{/canopen}}</li>
+    {{/undated}}
+</ul>
+{{/hasundated}}

@@ -1,0 +1,47 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template format_atlas/local/record_body
+
+    Content of a learner record.
+
+    Example context (json):
+    {
+        "creditstext": "4 ECTS", "hassections": true, "hasskills": true, "haswork": true,
+        "sections": [{"name": "Tables", "credits": "0.5 ECTS", "mastery": "91 %"}],
+        "skills": [{"label": "analyse data", "framework": "esco", "code": "S2.7"}],
+        "work": [{"name": "Report", "type": "Assignment", "percent": "92 %"}]
+    }
+}}
+{{^hassections}}<p class="atlas-empty">{{#str}} record_empty, format_atlas {{/str}}</p>{{/hassections}}
+{{#hassections}}
+<div class="atlas-tablewrap">
+    <table class="table">
+        <thead><tr><th scope="col">{{#str}} record_section, format_atlas {{/str}}</th><th scope="col">{{#str}} credits, format_atlas {{/str}}</th><th scope="col">{{#str}} mastery, format_atlas {{/str}}</th></tr></thead>
+        <tbody>{{#sections}}<tr><th scope="row">{{name}}</th><td>{{credits}}</td><td>{{mastery}}</td></tr>{{/sections}}</tbody>
+        <tfoot><tr><th scope="row">{{#str}} total {{/str}}</th><td>{{creditstext}}</td><td></td></tr></tfoot>
+    </table>
+</div>
+{{/hassections}}
+{{#hasskills}}
+<h3 class="h5">{{#str}} skills, format_atlas {{/str}}</h3>
+<ul>{{#skills}}<li>{{label}} <span class="small atlas-muted">{{code}}</span></li>{{/skills}}</ul>
+{{/hasskills}}
+{{#haswork}}
+<h3 class="h5">{{#str}} record_work, format_atlas {{/str}}</h3>
+<ul>{{#work}}<li>{{name}} <span class="small atlas-muted">{{type}}, {{percent}}</span></li>{{/work}}</ul>
+{{/haswork}}

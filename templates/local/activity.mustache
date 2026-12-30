@@ -1,0 +1,41 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template format_atlas/local/activity
+
+    One activity in a list.
+
+    Example context (json):
+    {"id": 7, "name": "Quiz 1", "url": "#", "type": "Quiz", "icon": "#", "done": true, "tracked": true, "hasminutes": true,
+     "minutes": "10 min", "hasshare": true, "share": "15 %", "hasdue": true, "due": "3 May", "islocked": false, "isnext": false,
+     "mandatory": true}
+}}
+<div class="atlas-activity{{#done}} is-done{{/done}}{{#isnext}} is-next{{/isnext}}{{#islocked}} is-locked{{/islocked}}">
+    <img class="atlas-activity-icon" src="{{icon}}" alt="" width="20" height="20" loading="lazy">
+    <span class="atlas-activity-text">
+        {{#url}}<a href="{{url}}">{{name}}</a>{{/url}}{{^url}}<span>{{name}}</span>{{/url}}
+        <span class="atlas-activity-meta">
+            <span>{{type}}</span>
+            {{#hasminutes}}<span>{{minutes}}</span>{{/hasminutes}}
+            {{#hasshare}}<span>{{#str}} shareofgrade, format_atlas, {{share}} {{/str}}</span>{{/hasshare}}
+            {{#hasdue}}<span>{{#str}} duewhen, format_atlas, {{due}} {{/str}}</span>{{/hasdue}}
+            {{#mandatory}}<span>{{#str}} mandatory, format_atlas {{/str}}</span>{{/mandatory}}
+        </span>
+    </span>
+    {{#done}}<i class="icon fa fa-circle-check atlas-done" aria-hidden="true"></i><span class="atlas-sr">{{#str}} state_done, format_atlas {{/str}}</span>{{/done}}
+    {{#islocked}}<i class="icon fa fa-lock" aria-hidden="true"></i><span class="atlas-sr">{{#str}} state_locked, format_atlas {{/str}}</span>{{/islocked}}
+</div>

@@ -1,0 +1,48 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template format_atlas/pages/record
+
+    Learner record of the own work.
+
+    Example context (json):
+    {
+        "title": "Learner record", "comfort": {"classes": ""}, "sesskey": "abc", "action": "#", "hassections": true, "creditstext": "4 ECTS",
+        "sections": [{"name": "Tables", "credits": "0.5 ECTS", "mastery": "91 %"}],
+        "issued": [{"id": 1, "code": "aB3", "date": "1 March 2027", "url": "#"}]
+    }
+}}
+<div class="format-atlas-root atlas-page {{comfort.classes}}">
+    <h2>{{title}}</h2>
+    <p>{{#str}} record_text, format_atlas {{/str}}</p>
+    {{> format_atlas/local/record_body }}
+    {{#hassections}}
+    <form method="post" action="{{action}}" class="d-flex flex-wrap atlas-gap mb-3">
+        <input type="hidden" name="sesskey" value="{{sesskey}}">
+        <button type="submit" name="do" value="pdf" class="btn btn-primary">{{#str}} record_pdf, format_atlas {{/str}}</button>
+        <button type="submit" name="do" value="json" class="btn btn-outline-secondary">{{#str}} record_json, format_atlas {{/str}}</button>
+    </form>
+    <p class="small atlas-muted">{{#str}} record_open, format_atlas {{/str}}</p>
+    {{/hassections}}
+    {{#issued}}
+    <form method="post" action="{{action}}" class="atlas-panel d-flex flex-wrap align-items-center justify-content-between atlas-gap mb-2">
+        <input type="hidden" name="sesskey" value="{{sesskey}}"><input type="hidden" name="record" value="{{id}}">
+        <span>{{#str}} record_issued, format_atlas, {{date}} {{/str}} <a href="{{url}}">{{code}}</a></span>
+        <button type="submit" name="do" value="withdraw" class="btn btn-link btn-sm">{{#str}} record_withdraw, format_atlas {{/str}}<span class="atlas-sr">: {{date}}</span></button>
+    </form>
+    {{/issued}}
+</div>

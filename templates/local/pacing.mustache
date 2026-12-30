@@ -1,0 +1,47 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template format_atlas/local/pacing
+
+    One bar per section with its workload and a line for the weekly budget.
+
+    Example context (json):
+    {
+        "hassections": true, "state": "heavy", "summary": "On average 45 min per section.", "budgetheight": 66,
+        "sections": [{"id": 5, "num": 1, "name": "Bayes", "minutes": "45 min", "height": 40, "pace": "balanced", "pacelabel": "Balanced"}]
+    }
+}}
+<div class="atlas-pacing is-{{state}}">
+    <div class="atlas-pacing-head">
+        <h2 class="h6 mb-0">{{#str}} pacing, format_atlas {{/str}}</h2>
+        <span class="small atlas-muted">{{summary}}</span>
+    </div>
+    {{#hassections}}
+    <ol class="atlas-pacing-bars list-unstyled">
+        {{#sections}}
+        <li>
+            <a href="#section-{{num}}" class="is-{{pace}}" title="{{name}}: {{minutes}}, {{pacelabel}}">
+                <span class="atlas-pacing-bar"><span style="height: {{height}}%"></span></span>
+                <span aria-hidden="true">{{num}}</span>
+                <span class="atlas-sr">{{name}}: {{minutes}}, {{pacelabel}}</span>
+            </a>
+        </li>
+        {{/sections}}
+        <li class="atlas-pacing-budget" style="--atlas-budget: {{budgetheight}}%" aria-hidden="true"></li>
+    </ol>
+    {{/hassections}}
+</div>

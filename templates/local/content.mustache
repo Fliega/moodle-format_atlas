@@ -1,0 +1,53 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template format_atlas/local/content
+
+    Course page: the views for learners, the dock above the sections while editing. The page of one section keeps the
+    usual layout below its own head.
+
+    Example context (json):
+    {
+        "title": "Course outline",
+        "format": "atlas",
+        "sectionreturn": "null",
+        "pagesectionid": "null",
+        "sections": [],
+        "atlas": {
+            "courseid": 2, "userid": 5, "ai": false, "editing": false, "islearner": true, "archetype": "university",
+            "comfort": {"classes": "", "options": []}, "canpreview": false, "preview": "",
+            "hero": {"percent": 0, "done": 0, "total": 0, "tracked": false},
+            "lenses": [], "lens": "bento", "lenshtml": "<p>Cards</p>"
+        }
+    }
+}}
+{{#atlas}}
+<div class="format-atlas-root {{comfort.classes}}{{#isfocus}} is-focus{{/isfocus}}" data-atlas="root" data-courseid="{{courseid}}" data-archetype="{{archetype}}"
+     data-preview="{{preview}}" data-userid="{{userid}}"{{#islearner}} data-learner="1"{{/islearner}}{{#ai}} data-ai="1"{{/ai}}>
+    {{> format_atlas/local/header }}
+    {{#dock}}{{> format_atlas/local/dock }}{{/dock}}
+    {{^editing}}{{#hero}}{{> format_atlas/local/hero_banner }}{{/hero}}{{#today}}{{> format_atlas/local/today }}{{/today}}{{/editing}}
+</div>
+{{/atlas}}
+{{#atlassection}}{{> format_atlas/local/section_head }}{{/atlassection}}
+{{> core_courseformat/local/content }}
+{{#atlas}}{{^editing}}
+<div class="format-atlas-root {{comfort.classes}}" data-atlas="stage">
+    {{> format_atlas/local/lens_bar }}
+    <div class="atlas-lens" data-atlas="lens" data-lens="{{lens}}" aria-busy="false">{{{lenshtml}}}</div>
+</div>
+{{/editing}}{{/atlas}}

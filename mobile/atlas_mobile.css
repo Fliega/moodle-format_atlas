@@ -1,0 +1,55 @@
+/* Course view of the Moodle App. */
+
+.atlas-app .atlas-app-hero {
+    border-inline-start: 5px solid var(--primary);
+}
+
+.atlas-app .atlas-app-pad {
+    padding: 0 16px 16px;
+}
+
+.atlas-app .atlas-app-text {
+    overflow-wrap: anywhere;
+    white-space: pre-line;
+}
+
+.atlas-app .atlas-app-answer {
+    padding-inline-start: 12px;
+    border-inline-start: 3px solid var(--success);
+    font-weight: 600;
+}
+
+.atlas-app .atlas-app-ratings {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+}
+
+.atlas-app .atlas-app-ratings ion-button {
+    min-height: 48px;
+    margin: 0;
+}
+
+.atlas-app .atlas-app-state::before {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    margin-inline-end: 6px;
+    background: var(--medium);
+    border-radius: 50%;
+    content: "";
+}
+
+.atlas-app .atlas-app-mastered::before,
+.atlas-app .atlas-app-done::before {
+    background: var(--success);
+}
+
+.atlas-app .atlas-app-active::before,
+.atlas-app .atlas-app-open::before {
+    background: var(--primary);
+}
+
+.atlas-app .atlas-app-state {
+    margin-inline-end: 12px;
+}

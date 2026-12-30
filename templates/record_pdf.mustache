@@ -1,0 +1,45 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template format_atlas/record_pdf
+
+    Learner record as text of a PDF.
+
+    Example context (json):
+    {
+        "learner": "Ann Lee", "course": "Data science", "issuer": {"name": "Example University"}, "date": "1 March 2027",
+        "sections": [{"name": "Tables", "credits": "0.5 ECTS", "mastery": "91 %"}], "creditstext": "4 ECTS",
+        "hasskills": true, "skills": [{"label": "analyse data", "code": "S2.7"}],
+        "haswork": true, "work": [{"name": "Report", "percent": "92 %"}], "verify": "https://example.com/verify.php?code=aB3", "fingerprint": "ab12"
+    }
+}}
+<div>
+<h1>{{#str}} page_record, format_atlas {{/str}}</h1>
+<h2>{{learner}}</h2>
+<p>{{course}}<br>{{issuer.name}}, {{date}}</p>
+<table>
+<thead><tr><th style="width: 60%; border: 1px solid #555555;"><b>{{#str}} record_section, format_atlas {{/str}}</b></th><th style="width: 20%; border: 1px solid #555555;"><b>{{#str}} credits, format_atlas {{/str}}</b></th><th style="width: 20%; border: 1px solid #555555;"><b>{{#str}} mastery, format_atlas {{/str}}</b></th></tr></thead>
+<tbody>
+{{#sections}}<tr><td style="width: 60%; border: 1px solid #555555;">{{name}}</td><td style="width: 20%; border: 1px solid #555555;">{{credits}}</td><td style="width: 20%; border: 1px solid #555555;">{{mastery}}</td></tr>
+{{/sections}}
+<tr><td style="width: 60%; border: 1px solid #555555;"><b>{{#str}} total {{/str}}</b></td><td colspan="2" style="width: 40%; border: 1px solid #555555;"><b>{{creditstext}}</b></td></tr>
+</tbody>
+</table>
+{{#hasskills}}<h3>{{#str}} skills, format_atlas {{/str}}</h3><ul>{{#skills}}<li>{{label}} {{code}}</li>{{/skills}}</ul>{{/hasskills}}
+{{#haswork}}<h3>{{#str}} record_work, format_atlas {{/str}}</h3><ul>{{#work}}<li>{{name}} ({{percent}})</li>{{/work}}</ul>{{/haswork}}
+<p>{{#str}} record_check, format_atlas {{/str}}<br>{{verify}}<br>SHA-256: {{fingerprint}}</p>
+</div>

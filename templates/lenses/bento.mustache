@@ -1,0 +1,63 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template format_atlas/lenses/bento
+
+    Cards of the sections.
+
+    Example context (json):
+    {
+        "hascards": true,
+        "cards": [{"id": 5, "name": "Bayes networks", "url": "#", "canopen": true, "cover": "#", "state": "active", "isactive": true,
+            "statelabel": "In progress", "percent": 50, "ringoffset": "48.7", "ringlength": 97.4, "tracked": true, "hasminutes": true,
+            "minutes": "45 min", "pace": "balanced", "pacelabel": "Balanced", "cms": [], "hascms": false, "more": 0, "lockinfo": "",
+            "labs": []}]
+    }
+}}
+<h2 class="atlas-sr">{{#str}} lens_bento, format_atlas {{/str}}</h2>
+{{#hascards}}
+<ul class="atlas-grid list-unstyled">
+    {{#cards}}
+    <li class="atlas-card is-{{state}}" data-sectionid="{{id}}">
+        <div class="atlas-card-cover">
+            <img src="{{cover}}" alt="" loading="lazy">
+            {{#tracked}}{{^islocked}}{{> format_atlas/local/ring }}{{/islocked}}{{/tracked}}
+        </div>
+        <div class="atlas-card-body">
+            <h3 class="atlas-card-title">{{#canopen}}<a href="{{url}}">{{name}}</a>{{/canopen}}{{^canopen}}{{name}}{{/canopen}}</h3>
+            <p class="atlas-state">
+                <span class="atlas-dot" aria-hidden="true"></span>{{statelabel}}
+                {{#ishiddensection}}<span class="badge text-bg-secondary">{{#str}} hiddenfromstudents {{/str}}</span>{{/ishiddensection}}
+            </p>
+            <ul class="atlas-pills list-unstyled">
+                {{#hasminutes}}<li class="atlas-pill"><i class="icon fa fa-clock" aria-hidden="true"></i>{{minutes}}</li>{{/hasminutes}}
+                {{#ispaced}}<li class="atlas-pill atlas-pace-{{pace}}">{{pacelabel}}</li>{{/ispaced}}
+                {{#cardcredits}}<li class="atlas-pill">{{credits}}</li>{{/cardcredits}}
+                {{#labs}}<li class="atlas-pill"><i class="icon fa fa-flask" aria-hidden="true"></i>{{.}}</li>{{/labs}}
+            </ul>
+            {{#lockinfo}}<div class="atlas-lockinfo"><i class="icon fa fa-lock" aria-hidden="true"></i><span>{{{lockinfo}}}</span></div>{{/lockinfo}}
+            {{#hascms}}
+            <ul class="atlas-activities list-unstyled">{{#cms}}<li>{{> format_atlas/local/activity }}</li>{{/cms}}</ul>
+            {{/hascms}}
+            {{#more}}<a class="atlas-more" href="{{url}}">{{#str}} moreactivities, format_atlas, {{more}} {{/str}}<span class="atlas-sr">: {{name}}</span></a>{{/more}}
+        </div>
+        {{#canopen}}<div class="atlas-card-foot">{{> format_atlas/local/drawer_button }}</div>{{/canopen}}
+    </li>
+    {{/cards}}
+</ul>
+{{/hascards}}
+{{^hascards}}<p class="atlas-empty">{{#str}} nosections, format_atlas {{/str}}</p>{{/hascards}}

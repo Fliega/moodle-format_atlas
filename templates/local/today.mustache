@@ -1,0 +1,93 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template format_atlas/local/today
+
+    What matters today, below the banner.
+
+    Example context (json):
+    {
+        "haschips": true, "due": 4,
+        "habits": {"hasstreak": true, "streak": 6, "studiedtoday": true, "hasshields": true, "shields": 1, "time": "3 h"},
+        "credit": {"earned": "4", "target": "20 CPD", "deadline": "1 March 2027", "late": false},
+        "repeat": {"name": "Quiz 2", "percent": 55, "items": [{"name": "Bayes networks", "url": "#"}]},
+        "hints": [], "hasteams": false, "teams": []
+    }
+}}
+{{#catchup}}
+<section class="atlas-panel atlas-catchup" aria-label="{{#str}} catchup, format_atlas {{/str}}">
+    <h2 class="h6">{{#str}} catchup_title, format_atlas, {{days}} {{/str}}</h2>
+    <div data-atlas="catchup-text">
+        {{#nothing}}<p class="mb-0">{{#str}} catchup_nothing, format_atlas {{/str}}</p>{{/nothing}}
+        <ul class="mb-0">
+            {{#hasoverdue}}<li>{{#str}} catchup_overdue, format_atlas {{/str}} {{#overdue}}<a href="{{url}}">{{name}}</a> {{/overdue}}</li>{{/hasoverdue}}
+            {{#hassoon}}<li>{{#str}} catchup_soon, format_atlas {{/str}} {{#soon}}<a href="{{url}}">{{name}}</a> ({{due}}) {{/soon}}</li>{{/hassoon}}
+            {{#new}}<li>{{#str}} catchup_new, format_atlas, {{new}} {{/str}}</li>{{/new}}
+        </ul>
+    </div>
+    {{#ai}}<button type="button" class="btn btn-link btn-sm ps-0" data-atlas-ai="catchup">{{#str}} catchup_ai, format_atlas {{/str}}</button>{{/ai}}
+</section>
+{{/catchup}}
+{{#repeat}}
+<section class="atlas-panel" aria-label="{{#str}} repeat, format_atlas {{/str}}">
+    <h2 class="h6">{{#str}} repeat, format_atlas {{/str}}</h2>
+    <p class="mb-1">{{#str}} repeat_text, format_atlas, {"name": {{#quote}}{{name}}{{/quote}}, "percent": {{percent}} } {{/str}}</p>
+    <ul class="mb-0">{{#items}}<li><a href="{{url}}">{{name}}</a></li>{{/items}}</ul>
+</section>
+{{/repeat}}
+{{#haschips}}
+<ul class="atlas-today list-unstyled" aria-label="{{#str}} today_label, format_atlas {{/str}}">
+    {{#due}}
+    <li><button type="button" class="btn btn-outline-primary btn-sm" data-atlas-action="refresh" data-sectionid="0">
+        <i class="icon fa fa-bolt" aria-hidden="true"></i>{{#str}} refresh_chip, format_atlas, {{due}} {{/str}}
+    </button></li>
+    {{/due}}
+    {{#habits}}
+    {{#hasstreak}}
+    <li class="atlas-pill{{#studiedtoday}} atlas-pace-balanced{{/studiedtoday}}">
+        <i class="icon fa fa-fire" aria-hidden="true"></i>{{#str}} streak, format_atlas, {{streak}} {{/str}}{{^studiedtoday}}. {{#str}} streak_today, format_atlas {{/str}}{{/studiedtoday}}
+    </li>
+    {{/hasstreak}}
+    {{#hasshields}}<li class="atlas-pill" title="{{#str}} shields_help, format_atlas {{/str}}"><i class="icon fa fa-shield-halved" aria-hidden="true"></i>{{#str}} shields, format_atlas, {{shields}} {{/str}}</li>{{/hasshields}}
+    {{#time}}<li class="atlas-pill"><i class="icon fa fa-clock" aria-hidden="true"></i>{{#str}} studytime, format_atlas, {{time}} {{/str}}</li>{{/time}}
+    {{/habits}}
+    {{#credit}}
+    <li class="atlas-pill{{#late}} atlas-pace-overloaded{{/late}}"><i class="icon fa fa-certificate" aria-hidden="true"></i>{{#str}} credit_progress, format_atlas, {"earned": {{#quote}}{{earned}}{{/quote}}, "target": {{#quote}}{{target}}{{/quote}} } {{/str}}{{#deadline}}, {{#str}} credit_until, format_atlas, {{deadline}} {{/str}}{{/deadline}}</li>
+    {{/credit}}
+</ul>
+{{/haschips}}
+{{#hints}}
+<div class="atlas-panel atlas-hint" role="note">
+    <p class="mb-2">{{text}}</p>
+    {{#cansplit}}<button type="button" class="btn btn-outline-secondary btn-sm" data-atlas-heal="split" data-sectionid="{{sectionid}}">{{#str}} heal_split, format_atlas {{/str}}</button>{{/cansplit}}
+    {{#canpin}}<button type="button" class="btn btn-outline-secondary btn-sm" data-atlas-heal="pin" data-sectionid="{{sectionid}}">{{#str}} heal_pin, format_atlas {{/str}}</button>{{/canpin}}
+</div>
+{{/hints}}
+{{#hasteams}}
+<details class="atlas-panel atlas-teams">
+    <summary>{{#str}} showteams, format_atlas {{/str}}</summary>
+    <ul class="list-unstyled mb-0">
+        {{#teams}}
+        <li{{#mine}} class="is-mine"{{/mine}}>
+            <span>{{name}}{{#mine}} <span class="atlas-sr">{{#str}} team_mine, format_atlas {{/str}}</span>{{/mine}}</span>
+            <span class="atlas-teambar" aria-hidden="true"><span style="width: {{percent}}%"></span></span>
+            <span>{{percent}} %</span>
+        </li>
+        {{/teams}}
+    </ul>
+</details>
+{{/hasteams}}

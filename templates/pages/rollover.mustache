@@ -1,0 +1,51 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template format_atlas/pages/rollover
+
+    Points to improve and the move to the next term.
+
+    Example context (json):
+    {
+        "title": "Next term", "comfort": {"classes": ""}, "hassections": true, "hasquestions": true, "canreset": true, "before": "", "downloadurl": "#",
+        "brief": {"sections": [{"name": "Tables", "points": ["18 % found it too dense"]}], "questions": [{"title": "Why?", "votes": 3}]}
+    }
+}}
+<div class="format-atlas-root atlas-page {{comfort.classes}}">
+    <h2>{{title}}</h2>
+    {{#haserrors}}<div class="alert alert-danger" role="alert">{{#str}} rollover_errors, format_atlas {{/str}}<ul>{{#errors}}<li>{{.}}</li>{{/errors}}</ul></div>{{/haserrors}}
+    <section class="atlas-panel">
+        <h3 class="h5">1. {{#str}} brief, format_atlas {{/str}}</h3>
+        {{#hassections}}
+        <ol>{{#brief.sections}}<li><strong>{{name}}</strong><ul>{{#points}}<li>{{.}}</li>{{/points}}</ul></li>{{/brief.sections}}</ol>
+        {{/hassections}}
+        {{^hassections}}<p>{{#str}} brief_empty, format_atlas {{/str}}</p>{{/hassections}}
+        {{#hasquestions}}
+        <h4 class="h6">{{#str}} brief_questions, format_atlas {{/str}}</h4>
+        <ul>{{#brief.questions}}<li>{{title}} ({{votes}})</li>{{/brief.questions}}</ul>
+        {{/hasquestions}}
+        <a class="btn btn-outline-secondary btn-sm" href="{{downloadurl}}">{{#str}} brief_download, format_atlas {{/str}}</a>
+        <p class="small atlas-muted mt-2 mb-0">{{#str}} brief_hint, format_atlas {{/str}}</p>
+    </section>
+    {{#canreset}}
+    <section class="atlas-panel">
+        <h3 class="h5">2. {{#str}} rollover_run, format_atlas {{/str}}</h3>
+        <p>{{#str}} rollover_text, format_atlas {{/str}}</p>
+        {{{before}}}
+    </section>
+    {{/canreset}}
+</div>

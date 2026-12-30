@@ -1,0 +1,108 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template format_atlas/lenses/syllabus
+
+    Table of the course with outcomes, credits, weights and dates, and the grade calculator.
+
+    Example context (json):
+    {
+        "hascards": true, "totalminutes": "10 h", "totalcredits": "5 ECTS",
+        "rows": [{"name": "Bayes networks", "url": "#", "canopen": true, "outcomes": "Explain Bayes", "minutes": "45 min",
+            "credits": "1.5 ECTS", "share": "20 %", "hasshare": true, "statelabel": "Open", "state": "open", "haswork": true,
+            "works": [{"name": "Quiz 1", "share": "20 %", "hasshare": true, "hasdue": true, "due": "3 May", "url": "#"}]}],
+        "whatif": {"hasitems": true, "approximate": false, "total": "82 %",
+            "items": [{"id": 3, "name": "Quiz 1", "share": 20, "sharelabel": "20 %", "extra": 0, "graded": true, "value": 90}]},
+        "pace": {"haspace": true, "remaining": 5, "perweek": 3, "maximum": 20, "finish": "3 June 2026", "measured": true}
+    }
+}}
+<h2 class="atlas-sr">{{#str}} lens_syllabus, format_atlas {{/str}}</h2>
+{{#hascards}}
+<div class="atlas-tablewrap" role="region" aria-label="{{#str}} lens_syllabus, format_atlas {{/str}}" tabindex="0">
+    <table class="table atlas-syllabus">
+        <thead>
+            <tr>
+                <th scope="col">{{#str}} section, format_atlas {{/str}}</th>
+                <th scope="col">{{#str}} outcomes, format_atlas {{/str}}</th>
+                <th scope="col">{{#str}} workload, format_atlas {{/str}}</th>
+                <th scope="col">{{#str}} gradedwork, format_atlas {{/str}}</th>
+            </tr>
+        </thead>
+        <tbody>
+            {{#rows}}
+            <tr class="is-{{state}}">
+                <th scope="row">
+                    {{#canopen}}<a href="{{url}}">{{name}}</a>{{/canopen}}{{^canopen}}{{name}}{{/canopen}}
+                    <span class="atlas-state"><span class="atlas-dot" aria-hidden="true"></span>{{statelabel}}</span>
+                </th>
+                <td class="atlas-outcomes{{^outcomes}} is-empty{{/outcomes}}" data-label="{{#str}} outcomes, format_atlas {{/str}}">{{outcomes}}</td>
+                <td data-label="{{#str}} workload, format_atlas {{/str}}">{{minutes}}<span class="d-block small atlas-muted">{{credits}}</span></td>
+                <td class="{{^haswork}}is-empty{{/haswork}}" data-label="{{#str}} gradedwork, format_atlas {{/str}}">
+                    {{#hasshare}}<strong>{{share}}</strong>{{/hasshare}}
+                    <ul class="list-unstyled mb-0 small">
+                        {{#works}}
+                        <li>{{#url}}<a href="{{url}}">{{name}}</a>{{/url}}{{^url}}{{name}}{{/url}}
+                            <span class="atlas-muted d-block">{{#hasshare}}{{share}}{{/hasshare}}{{#hasdue}}{{#hasshare}}, {{/hasshare}}{{#str}} duewhen, format_atlas, {{due}} {{/str}}{{/hasdue}}</span></li>
+                        {{/works}}
+                    </ul>
+                </td>
+            </tr>
+            {{/rows}}
+        </tbody>
+        <tfoot>
+            <tr>
+                <th scope="row" colspan="2">{{#str}} total, format_atlas {{/str}}</th>
+                <td data-label="{{#str}} workload, format_atlas {{/str}}">{{totalminutes}}<span class="d-block small atlas-muted">{{totalcredits}}</span></td>
+                <td class="is-empty"></td>
+            </tr>
+        </tfoot>
+    </table>
+</div>
+{{/hascards}}
+{{^hascards}}<p class="atlas-empty">{{#str}} nosections, format_atlas {{/str}}</p>{{/hascards}}
+<div class="atlas-panels">
+    {{#whatif}}{{#hasitems}}
+    <section class="atlas-panel" data-atlas="whatif">
+        <h3 class="h5">{{#str}} whatif, format_atlas {{/str}}</h3>
+        <p class="small atlas-muted">{{#str}} whatif_intro, format_atlas {{/str}}</p>
+        {{#approximate}}<p class="small"><i class="icon fa fa-circle-info" aria-hidden="true"></i>{{#str}} whatif_approximate, format_atlas {{/str}}</p>{{/approximate}}
+        {{#items}}
+        <div class="atlas-slider">
+            <label for="atlas-whatif-{{id}}">{{name}} <span class="atlas-muted">({{sharelabel}})</span></label>
+            <input type="range" class="form-range atlas-range" id="atlas-whatif-{{id}}" min="0" max="100" value="{{value}}"
+                   data-share="{{share}}" data-extra="{{extra}}" data-start="{{value}}">
+            <output for="atlas-whatif-{{id}}">{{value}}</output>
+            {{#graded}}<span class="small atlas-muted atlas-slider-note">{{#str}} whatif_graded, format_atlas, {{value}} {{/str}}</span>{{/graded}}
+        </div>
+        {{/items}}
+        <p class="atlas-total" aria-live="polite">{{#str}} whatif_total, format_atlas {{/str}} <strong data-atlas="whatif-total">{{total}}</strong></p>
+        <button type="button" class="btn btn-sm btn-outline-secondary" data-atlas-action="whatif-reset">{{#str}} reset {{/str}}</button>
+    </section>
+    {{/hasitems}}{{/whatif}}
+    {{#pace}}{{#haspace}}
+    <section class="atlas-panel" data-atlas="pace" data-remaining="{{remaining}}">
+        <h3 class="h5">{{#str}} pace, format_atlas {{/str}}</h3>
+        <p class="small atlas-muted">{{#measured}}{{#str}} pace_measured, format_atlas, {{perweek}} {{/str}}{{/measured}}{{^measured}}{{#str}} pace_assumed, format_atlas {{/str}}{{/measured}}</p>
+        <div class="atlas-slider">
+            <label for="atlas-pace">{{#str}} pace_perweek, format_atlas {{/str}}</label>
+            <input type="range" class="form-range atlas-range" id="atlas-pace" min="1" max="{{maximum}}" value="{{perweek}}">
+            <output for="atlas-pace">{{perweek}}</output>
+        </div>
+        <p class="atlas-total" aria-live="polite">{{#str}} pace_finish, format_atlas {{/str}} <strong data-atlas="pace-finish">{{finish}}</strong></p>
+    </section>
+    {{/haspace}}{{/pace}}
+</div>

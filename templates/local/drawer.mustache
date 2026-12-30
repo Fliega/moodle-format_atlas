@@ -1,0 +1,114 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template format_atlas/local/drawer
+
+    Side panel of a section.
+
+    Example context (json):
+    {
+        "sectionid": 5, "name": "Bayes", "islearner": true, "hasqa": true, "hasthreads": true, "canresolve": false,
+        "threads": [{"id": 1, "title": "Why the prior?", "body": "", "answer": "", "resolved": false, "pinned": false, "votes": 2,
+            "voted": false, "canvote": true, "canresolve": false, "candelete": false, "mine": false, "author": "Ann", "time": "12/12/26"}],
+        "haspods": true, "pod": {"joined": false, "nogroup": false}, "due": 0, "hasskills": false, "widgets": []
+    }
+}}
+<div class="atlas-drawer-head">
+    <h2 class="h5 mb-0" id="atlas-drawer-title">{{name}}</h2>
+    <button type="button" class="btn btn-link btn-sm" data-atlas-drawer="close">
+        <i class="icon fa fa-xmark" aria-hidden="true"></i><span class="atlas-sr">{{#str}} closebuttontitle {{/str}}</span>
+    </button>
+</div>
+<div class="atlas-drawer-body">
+    {{#live}}<section class="atlas-drawer-part">{{> format_atlas/local/live_box }}</section>{{/live}}
+    {{#hasqa}}
+    <section class="atlas-drawer-part">
+        <h3 class="h6">{{#str}} qa, format_atlas {{/str}}</h3>
+        {{#threads}}{{> format_atlas/local/thread }}{{/threads}}
+        {{^hasthreads}}<p class="atlas-muted">{{#str}} qa_none, format_atlas {{/str}}</p>{{/hasthreads}}
+        {{#islearner}}
+        <details class="atlas-ask">
+            <summary class="btn btn-primary btn-sm">{{#str}} qa_ask, format_atlas {{/str}}</summary>
+            <form data-atlas-form="ask" data-sectionid="{{sectionid}}">
+                <label for="atlas-ask-title">{{#str}} qa_title, format_atlas {{/str}}</label>
+                <input type="text" class="form-control" id="atlas-ask-title" name="title" maxlength="255" required autocomplete="off">
+                <label for="atlas-ask-body">{{#str}} qa_body, format_atlas {{/str}}</label>
+                <textarea class="form-control" id="atlas-ask-body" name="body" rows="3" maxlength="4000"></textarea>
+                <p class="small atlas-muted">{{#str}} qa_visible, format_atlas {{/str}}</p>
+                <button type="submit" class="btn btn-primary btn-sm">{{#str}} qa_send, format_atlas {{/str}}</button>
+            </form>
+        </details>
+        {{/islearner}}
+    </section>
+    {{/hasqa}}
+    {{#haspods}}{{#pod}}
+    <section class="atlas-drawer-part">
+        <h3 class="h6">{{#str}} pod, format_atlas {{/str}}</h3>
+        {{#joined}}
+        <p class="mb-1"><strong>{{name}}</strong> <span class="small atlas-muted">{{#str}} pod_ends, format_atlas, {{ends}} {{/str}}</span></p>
+        <ul class="list-unstyled mb-2">
+            {{#members}}<li>{{#url}}<a href="{{url}}">{{name}}</a>{{/url}}{{^url}}{{name}}{{/url}}{{#me}} <span class="atlas-muted">{{#str}} pod_you, format_atlas {{/str}}</span>{{/me}}</li>{{/members}}
+        </ul>
+        {{#waiting}}<p class="small atlas-muted">{{#str}} pod_waiting, format_atlas, {{waiting}} {{/str}}</p>{{/waiting}}
+        <button type="button" class="btn btn-outline-secondary btn-sm" data-atlas-drawer="leave" data-sectionid="{{sectionid}}">{{#str}} pod_leave, format_atlas {{/str}}</button>
+        {{/joined}}
+        {{^joined}}
+        {{#nogroup}}<p class="mb-0">{{#str}} pod_nogroup, format_atlas {{/str}}</p>{{/nogroup}}
+        {{^nogroup}}
+        <p>{{#str}} pod_text, format_atlas {{/str}}</p>
+        <button type="button" class="btn btn-outline-secondary btn-sm" data-atlas-drawer="join" data-sectionid="{{sectionid}}">{{#str}} pod_join, format_atlas {{/str}}</button>
+        {{/nogroup}}
+        {{/joined}}
+    </section>
+    {{/pod}}{{/haspods}}
+    {{#due}}
+    <section class="atlas-drawer-part">
+        <h3 class="h6">{{#str}} refresh, format_atlas {{/str}}</h3>
+        <p>{{#str}} refresh_due, format_atlas, {{due}} {{/str}}</p>
+        <button type="button" class="btn btn-outline-secondary btn-sm" data-atlas-action="refresh" data-sectionid="{{sectionid}}">{{#str}} refresh_start, format_atlas {{/str}}</button>
+    </section>
+    {{/due}}
+    {{#signoff}}<section class="atlas-drawer-part">{{> format_atlas/local/signoff }}</section>{{/signoff}}
+    {{#presence}}
+    <section class="atlas-drawer-part">
+        <h3 class="h6">{{#str}} showpresence, format_atlas {{/str}}</h3>
+        {{#agrees}}
+        <p class="mb-2">{{#dots}}<span class="atlas-person" aria-hidden="true"></span>{{/dots}} {{^alone}}{{#str}} presence_others, format_atlas, {{others}} {{/str}}{{/alone}}{{#alone}}{{#str}} presence_alone, format_atlas {{/str}}{{/alone}}</p>
+        <button type="button" class="btn btn-link btn-sm ps-0" data-atlas-drawer="hide">{{#str}} presence_stop, format_atlas {{/str}}</button>
+        {{/agrees}}
+        {{^agrees}}
+        <p>{{#str}} presence_text, format_atlas {{/str}}</p>
+        <button type="button" class="btn btn-outline-secondary btn-sm" data-atlas-drawer="agree">{{#str}} presence_agree, format_atlas {{/str}}</button>
+        {{/agrees}}
+    </section>
+    {{/presence}}
+    {{#card}}
+    <section class="atlas-drawer-part">
+        <h3 class="h6">{{#str}} aboutsection, format_atlas {{/str}}</h3>
+        {{> format_atlas/local/pills }}
+        {{#outcomes}}<div class="atlas-outcomes mt-2">{{outcomes}}</div>{{/outcomes}}
+        {{#hasskills}}
+        <h4 class="h6 mt-3">{{#str}} skills, format_atlas {{/str}}</h4>
+        <ul class="list-unstyled mb-0">{{#skills}}<li>{{label}} <span class="small atlas-muted">{{frameworkname}} {{code}}</span></li>{{/skills}}</ul>
+        {{/hasskills}}
+    </section>
+    {{/card}}
+    {{#widgets}}
+    <section class="atlas-drawer-part"><h3 class="h6">{{title}}</h3>{{{html}}}</section>
+    {{/widgets}}
+    {{#signals}}{{> format_atlas/local/signals }}{{/signals}}
+</div>

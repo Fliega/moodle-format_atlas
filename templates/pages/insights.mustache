@@ -1,0 +1,100 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template format_atlas/pages/insights
+
+    Where learners stop and who needs help.
+
+    Example context (json):
+    {
+        "title": "Insights", "comfort": {"classes": ""}, "action": "#", "courseid": 2, "sesskey": "abc", "haspeople": true, "total": 60, "average": 45, "stalled": 8,
+        "atrisk": 5, "days": 4, "groups": [{"id": 1, "name": "Monday", "active": false}], "cansend": true, "nudgetext": "Hello {name}", "paging": "",
+        "sections": [{"name": "Tables", "url": "#", "here": 12, "width": 20, "stalled": 3, "stalledwidth": 25, "dense": "18 %", "signals": 22}],
+        "people": [{"id": 5, "name": "Ann Lee", "url": "#", "percent": 40, "section": "Tables", "overdue": 2, "grade": "61 %", "visit": "1/03/27",
+            "stalled": true, "risk": 70, "level": "high", "levellabel": "High"}]
+    }
+}}
+<div class="format-atlas-root atlas-page {{comfort.classes}}" data-atlas="insights">
+    <div class="d-flex flex-wrap align-items-center justify-content-between atlas-gap">
+        <h2>{{title}}</h2>
+        {{#groups.0}}
+        <form method="get" action="{{config.wwwroot}}/course/format/atlas/insights.php" class="d-flex align-items-center atlas-gap">
+            <input type="hidden" name="id" value="{{courseid}}">
+            <label class="mb-0" for="atlas-group">{{#str}} group {{/str}}</label>
+            <select class="form-control form-select" id="atlas-group" name="group" data-atlas-insights="group">
+                <option value="0">{{#str}} all {{/str}}</option>
+                {{#groups}}<option value="{{id}}"{{#active}} selected{{/active}}>{{name}}</option>{{/groups}}
+            </select>
+            <button type="submit" class="btn btn-outline-secondary btn-sm">{{#str}} show {{/str}}</button>
+        </form>
+        {{/groups.0}}
+    </div>
+    {{^haspeople}}<p class="atlas-empty">{{#str}} insights_empty, format_atlas {{/str}}</p>{{/haspeople}}
+    {{#haspeople}}
+    <div class="atlas-recap">
+        <div class="atlas-stat"><span class="atlas-stat-value">{{total}}</span><span class="atlas-stat-label">{{#str}} insights_learners, format_atlas {{/str}}</span></div>
+        <div class="atlas-stat"><span class="atlas-stat-value">{{average}} %</span><span class="atlas-stat-label">{{#str}} insights_average, format_atlas {{/str}}</span></div>
+        <div class="atlas-stat"><span class="atlas-stat-value">{{stalled}}</span><span class="atlas-stat-label">{{#str}} insights_stalled, format_atlas, {{days}} {{/str}}</span></div>
+        <div class="atlas-stat"><span class="atlas-stat-value">{{atrisk}}</span><span class="atlas-stat-label">{{#str}} insights_atrisk, format_atlas {{/str}}</span></div>
+    </div>
+    <section class="atlas-panel">
+        <h3 class="h5">{{#str}} insights_where, format_atlas {{/str}}</h3>
+        <ul class="atlas-heat list-unstyled mb-2">
+            {{#sections}}
+            <li>
+                <a href="{{url}}">{{name}}</a>
+                <span class="atlas-heat-bar" aria-hidden="true"><span style="width: {{width}}%"><span style="width: {{stalledwidth}}%"></span></span></span>
+                <span class="small">{{#str}} insights_here, format_atlas, {"here": {{here}}, "stalled": {{stalled}} } {{/str}}{{#dense}}, {{#str}} insights_dense, format_atlas, {{dense}} {{/str}}{{/dense}}</span>
+            </li>
+            {{/sections}}
+        </ul>
+        <p class="small atlas-muted mb-0">{{#str}} insights_wherehelp, format_atlas {{/str}}</p>
+    </section>
+    <form method="post" action="{{action}}" class="atlas-panel">
+        <input type="hidden" name="sesskey" value="{{sesskey}}"><input type="hidden" name="do" value="nudge">
+        <h3 class="h5">{{#str}} insights_people, format_atlas {{/str}}</h3>
+        <div class="atlas-tablewrap" tabindex="0" role="region" aria-label="{{#str}} insights_people, format_atlas {{/str}}">
+            <table class="table table-sm align-middle">
+                <thead><tr>
+                    {{#cansend}}<td><input type="checkbox" data-atlas-insights="stalled" aria-label="{{#str}} insights_selectstalled, format_atlas {{/str}}" title="{{#str}} insights_selectstalled, format_atlas {{/str}}"></td>{{/cansend}}
+                    <th scope="col">{{#str}} name {{/str}}</th><th scope="col">{{#str}} risk, format_atlas {{/str}}</th><th scope="col">{{#str}} insights_progress, format_atlas {{/str}}</th>
+                    <th scope="col">{{#str}} insights_section, format_atlas {{/str}}</th><th scope="col">{{#str}} insights_overdue, format_atlas {{/str}}</th>
+                    <th scope="col">{{#str}} insights_grade, format_atlas {{/str}}</th><th scope="col">{{#str}} lastcourseaccess {{/str}}</th>
+                </tr></thead>
+                <tbody>
+                    {{#people}}
+                    <tr>
+                        {{#cansend}}<td><input type="checkbox" name="people[]" value="{{id}}"{{#stalled}} data-stalled="1"{{/stalled}} aria-label="{{name}}"></td>{{/cansend}}
+                        <th scope="row"><a href="{{url}}">{{name}}</a>{{#stalled}} <span class="atlas-pill atlas-pace-heavy">{{#str}} insights_stopped, format_atlas {{/str}}</span>{{/stalled}}</th>
+                        <td><span class="atlas-risk is-{{level}}">{{levellabel}} <span class="small">({{risk}})</span></span></td>
+                        <td>{{percent}} %</td><td>{{section}}</td><td>{{overdue}}</td><td>{{grade}}</td><td>{{visit}}</td>
+                    </tr>
+                    {{/people}}
+                </tbody>
+            </table>
+        </div>
+        {{#cansend}}
+        <label for="atlas-nudge">{{#str}} nudge_text, format_atlas {{/str}}</label>
+        <textarea class="form-control" id="atlas-nudge" name="text" rows="3" maxlength="1000" required>{{nudgetext}}</textarea>
+        <p class="small atlas-muted">{{#str}} nudge_help, format_atlas {{/str}}</p>
+        <button type="submit" class="btn btn-primary">{{#str}} nudge_send, format_atlas {{/str}}</button>
+        {{/cansend}}
+    </form>
+    {{{paging}}}
+    <p class="small atlas-muted">{{#str}} insights_risknote, format_atlas {{/str}}</p>
+    {{/haspeople}}
+</div>

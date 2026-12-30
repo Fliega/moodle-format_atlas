@@ -1,0 +1,35 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template format_atlas/local/signoff
+
+    Confirmation that a section was read and understood.
+
+    Example context (json):
+    {"sectionid": 5, "confirmed": "", "ready": true}
+}}
+<div data-atlas="signoff">
+    <h3 class="h6">{{#str}} signoff, format_atlas {{/str}}</h3>
+    {{#confirmed}}<p class="mb-0"><i class="icon fa fa-circle-check" aria-hidden="true"></i>{{#str}} signoff_done, format_atlas, {{confirmed}} {{/str}}</p>{{/confirmed}}
+    {{^confirmed}}
+    {{#ready}}
+    <p>{{#str}} signoff_text, format_atlas {{/str}}</p>
+    <button type="button" class="btn btn-primary btn-sm" data-atlas-signoff="{{sectionid}}">{{#str}} signoff_confirm, format_atlas {{/str}}</button>
+    {{/ready}}
+    {{^ready}}<p class="mb-0 atlas-muted">{{#str}} signoff_early, format_atlas {{/str}}</p>{{/ready}}
+    {{/confirmed}}
+</div>

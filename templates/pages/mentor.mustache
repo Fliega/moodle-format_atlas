@@ -1,0 +1,53 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template format_atlas/pages/mentor
+
+    Progress of learners for the people who look after them.
+
+    Example context (json):
+    {
+        "comfort": {"classes": ""}, "haspeople": true, "people": [{"name": "Ann Lee", "url": "#", "active": true}], "learner": "Ann Lee", "hascourses": true,
+        "courses": [{"name": "Science", "progress": {"percent": 40, "done": 4, "total": 10}, "habits": {"hasstreak": true, "streak": 3},
+            "hasoverdue": true, "overdue": [{"name": "Report", "due": "1/03/27"}], "hassoon": false, "soon": [],
+            "sections": [{"name": "Cells", "state": "active", "statelabel": "In progress", "percent": 50}]}]
+    }
+}}
+<div class="format-atlas-root atlas-page {{comfort.classes}}">
+    {{^haspeople}}{{^learner}}<p class="atlas-empty">{{#str}} mentor_empty, format_atlas {{/str}}</p>{{/learner}}{{/haspeople}}
+    {{#haspeople}}
+    <ul class="atlas-pills list-unstyled">{{#people}}<li><a class="btn btn-sm {{#active}}btn-primary{{/active}}{{^active}}btn-outline-secondary{{/active}}" href="{{url}}"{{#active}} aria-current="page"{{/active}}>{{name}}</a></li>{{/people}}</ul>
+    {{^learner}}<p>{{#str}} mentor_choose, format_atlas {{/str}}</p>{{/learner}}
+    {{/haspeople}}
+    {{#learner}}
+    <h2>{{learner}}</h2>
+    {{^hascourses}}<p class="atlas-empty">{{#str}} mentor_nocourses, format_atlas {{/str}}</p>{{/hascourses}}
+    {{#courses}}
+    <section class="atlas-panel">
+        <h3 class="h5">{{name}}</h3>
+        <p class="mb-1">{{#str}} recap_done, format_atlas, {"done": {{progress.done}}, "total": {{progress.total}} } {{/str}}{{#habits}}{{#hasstreak}} &middot; {{#str}} streak, format_atlas, {{streak}} {{/str}}{{/hasstreak}}{{/habits}}</p>
+        <div class="progress mb-3" role="progressbar" aria-valuenow="{{progress.percent}}" aria-valuemin="0" aria-valuemax="100" aria-label="{{name}}"><div class="progress-bar" style="width: {{progress.percent}}%"></div></div>
+        {{#hasoverdue}}<h4 class="h6 atlas-overdue">{{#str}} catchup_overdue, format_atlas {{/str}}</h4><ul>{{#overdue}}<li>{{name}} ({{due}})</li>{{/overdue}}</ul>{{/hasoverdue}}
+        {{#hassoon}}<h4 class="h6">{{#str}} mentor_soon, format_atlas {{/str}}</h4><ul>{{#soon}}<li>{{name}} ({{due}})</li>{{/soon}}</ul>{{/hassoon}}
+        <details><summary>{{#str}} mentor_sections, format_atlas {{/str}}</summary>
+            <ul class="list-unstyled mt-2 mb-0">{{#sections}}<li><span class="atlas-dot is-{{state}}" aria-hidden="true"></span> {{name}} <span class="small atlas-muted">{{statelabel}}</span></li>{{/sections}}</ul>
+        </details>
+    </section>
+    {{/courses}}
+    {{/learner}}
+    <p class="small atlas-muted">{{#str}} mentor_limits, format_atlas {{/str}}</p>
+</div>

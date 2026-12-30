@@ -1,0 +1,60 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template format_atlas/local/thread
+
+    A question with its official answer.
+
+    Example context (json):
+    {"id": 1, "title": "Why the prior?", "body": "I do not see it.", "answer": "It is what you know before.", "resolved": true, "pinned": true,
+     "votes": 2, "voted": false, "canvote": true, "canresolve": true, "candelete": true, "mine": true, "author": "Ann", "time": "12/12/26"}
+}}
+<article class="atlas-thread{{#pinned}} is-pinned{{/pinned}}" data-threadid="{{id}}">
+    <div class="atlas-thread-head">
+        <button type="button" class="btn btn-sm btn-outline-secondary atlas-vote" data-atlas-drawer="vote" data-id="{{id}}" aria-pressed="{{#voted}}true{{/voted}}{{^voted}}false{{/voted}}"{{^canvote}} disabled{{/canvote}}>
+            <i class="icon fa fa-arrow-up" aria-hidden="true"></i><span data-atlas="votes">{{votes}}</span><span class="atlas-sr"> {{#str}} qa_vote, format_atlas {{/str}}: {{title}}</span>
+        </button>
+        <div>
+            <h4 class="h6 mb-0">{{title}}</h4>
+            <p class="small atlas-muted mb-0">{{author}}, {{time}}
+                {{#pinned}}<span class="atlas-pill">{{#str}} qa_pinned, format_atlas {{/str}}</span>{{/pinned}}
+                {{^resolved}}{{#mine}}<span class="atlas-pill atlas-pace-heavy">{{#str}} qa_foryou, format_atlas {{/str}}</span>{{/mine}}{{/resolved}}
+            </p>
+        </div>
+    </div>
+    {{#body}}<div class="atlas-plain">{{body}}</div>{{/body}}
+    {{#resolved}}
+    <div class="atlas-answer">
+        <p class="small mb-1"><strong><i class="icon fa fa-circle-check" aria-hidden="true"></i>{{#str}} qa_answer, format_atlas {{/str}}</strong></p>
+        <div class="atlas-plain">{{answer}}</div>
+    </div>
+    {{/resolved}}
+    <div class="d-flex flex-wrap atlas-gap">
+        {{#canresolve}}
+        <details>
+            <summary class="btn btn-link btn-sm ps-0">{{#resolved}}{{#str}} qa_change, format_atlas {{/str}}{{/resolved}}{{^resolved}}{{#str}} qa_reply, format_atlas {{/str}}{{/resolved}}<span class="atlas-sr">: {{title}}</span></summary>
+            <form data-atlas-form="resolve" data-id="{{id}}">
+                <label class="atlas-sr" for="atlas-answer-{{id}}">{{#str}} qa_answer, format_atlas {{/str}}</label>
+                <textarea class="form-control" id="atlas-answer-{{id}}" name="answer" rows="4" maxlength="4000" required>{{answer}}</textarea>
+                <label class="d-block small"><input type="checkbox" name="pin"{{#pinned}} checked{{/pinned}}> {{#str}} qa_pin, format_atlas {{/str}}</label>
+                <button type="submit" class="btn btn-primary btn-sm">{{#str}} savechanges {{/str}}</button>
+            </form>
+        </details>
+        {{/canresolve}}
+        {{#candelete}}<button type="button" class="btn btn-link btn-sm ps-0" data-atlas-drawer="delete" data-id="{{id}}">{{#str}} delete {{/str}}<span class="atlas-sr">: {{title}}</span></button>{{/candelete}}
+    </div>
+</article>

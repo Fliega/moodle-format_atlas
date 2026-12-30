@@ -1,0 +1,84 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template format_atlas/mobile/course_view
+
+    Course page in the Moodle App (Ionic markup, compiled by the app as Angular code).
+
+    Only fixed texts belong here. Names and figures come from the variable view, see mobile/atlas_mobile.js.
+
+    Example context (json):
+    {}
+}}
+<div class="atlas-app" *ngIf="view">
+    <ion-card class="atlas-app-hero" *ngIf="view.next || view.progress.total">
+        <ion-item *ngIf="view.next" core-link capture="true" [href]="view.next.url" button="true" detail="true" lines="none" class="ion-text-wrap">
+            <ion-label>
+                <p>{{#str}} hero_resume, format_atlas {{/str}}</p>
+                <h2 [textContent]="view.next.name"></h2>
+                <p [textContent]="view.next.type"></p>
+            </ion-label>
+        </ion-item>
+        <div class="atlas-app-pad" *ngIf="view.progress.total">
+            <core-progress-bar [progress]="view.progress.percent"></core-progress-bar>
+            <p *ngIf="view.streak" [textContent]="view.streak"></p>
+        </div>
+    </ion-card>
+
+    <ion-card *ngIf="view.cards.length" class="atlas-app-refresh">
+        <ion-item lines="none" class="ion-text-wrap">
+            <ion-icon name="fas-bolt" slot="start" aria-hidden="true"></ion-icon>
+            <ion-label><h2>{{#str}} refresh, format_atlas {{/str}}</h2><p [textContent]="position()"></p></ion-label>
+        </ion-item>
+        <div class="atlas-app-pad" *ngIf="card()" aria-live="polite">
+            <p class="atlas-app-text" [textContent]="card().question"></p>
+            <ion-button *ngIf="!isOpen" expand="block" (click)="reveal()">{{#str}} refresh_show, format_atlas {{/str}}</ion-button>
+            <div *ngIf="isOpen">
+                <p class="atlas-app-text atlas-app-answer" [textContent]="card().answer"></p>
+                <div class="atlas-app-ratings">
+                    <ion-button fill="outline" (click)="rate(1)">{{#str}} rating_1, format_atlas {{/str}}</ion-button>
+                    <ion-button fill="outline" (click)="rate(2)">{{#str}} rating_2, format_atlas {{/str}}</ion-button>
+                    <ion-button fill="outline" (click)="rate(3)">{{#str}} rating_3, format_atlas {{/str}}</ion-button>
+                    <ion-button fill="outline" (click)="rate(4)">{{#str}} rating_4, format_atlas {{/str}}</ion-button>
+                </div>
+            </div>
+        </div>
+        <div class="atlas-app-pad" *ngIf="!card()">
+            <p>{{#str}} refresh_done, format_atlas {{/str}}</p>
+            <p *ngIf="waiting">{{#str}} app_waiting, format_atlas {{/str}}</p>
+        </div>
+    </ion-card>
+
+    <ng-container *ngFor="let section of sections">
+        <ion-card *ngIf="section.id > 0 &amp;&amp; (section.uservisible !== false || section.availabilityinfo) &amp;&amp; section.hasContent !== false" class="atlas-app-section">
+            <ion-item class="ion-text-wrap" lines="none">
+                <ion-label>
+                    <h2><core-format-text [text]="section.name" contextLevel="course" [contextInstanceId]="view.courseid"></core-format-text></h2>
+                    <p *ngIf="view.sections[section.id]">
+                        <span [class]="view.sections[section.id].classes" [textContent]="view.sections[section.id].statelabel"></span>
+                        <span [textContent]="view.sections[section.id].minutes"></span>
+                    </p>
+                </ion-label>
+            </ion-item>
+            <div class="atlas-app-pad" *ngIf="view.sections[section.id] &amp;&amp; view.sections[section.id].tracked"><core-progress-bar [progress]="view.sections[section.id].percent"></core-progress-bar></div>
+            <div class="atlas-app-pad" *ngIf="section.availabilityinfo"><core-format-text [text]="section.availabilityinfo" contextLevel="course" [contextInstanceId]="view.courseid"></core-format-text></div>
+            <ng-container *ngFor="let module of modules(section)">
+                <core-course-module *ngIf="module.visibleoncoursepage !== 0" [module]="module" [section]="section" [showActivityDates]="course.showactivitydates" [showCompletionConditions]="course.showcompletionconditions" (completionChanged)="changed()"></core-course-module>
+            </ng-container>
+        </ion-card>
+    </ng-container>
+</div>

@@ -1,0 +1,75 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template format_atlas/lenses/focus
+
+    One activity at a time with the study timer.
+
+    Example context (json):
+    {
+        "current": {"id": 7, "name": "Bayes networks", "url": "#", "type": "Page", "icon": "#", "done": false},
+        "sectionid": 5, "sectionname": "Module 3", "sectionurl": "#", "minutes": "12 min", "canmark": true,
+        "content": "<p>Text</p>", "description": "", "steps": [{"id": 7, "name": "Bayes networks", "iscurrent": true, "url": "#"}],
+        "next": {"id": 8, "name": "Quiz 1", "url": "#", "type": "Quiz"}, "progress": {"percent": 50}
+    }
+}}
+<h2 class="atlas-sr">{{#str}} lens_focus, format_atlas {{/str}}</h2>
+{{#nothing}}
+<p class="atlas-empty">{{#alldone}}{{#str}} hero_finished, format_atlas {{/str}}{{/alldone}}{{^alldone}}{{#str}} hero_nothing, format_atlas {{/str}}{{/alldone}}</p>
+{{/nothing}}
+{{#current}}
+<div class="atlas-focus" data-atlas="focus" data-cmid="{{id}}" data-sectionid="{{sectionid}}" data-inline="{{#content}}1{{/content}}">
+    <div class="atlas-focus-main">
+        <p class="atlas-hero-kicker"><a href="{{sectionurl}}">{{sectionname}}</a></p>
+        <h3 class="atlas-focus-title">{{name}}</h3>
+        <p class="atlas-muted">{{type}} <span aria-hidden="true">&middot;</span> {{minutes}}</p>
+        {{#description}}<div class="atlas-focus-text">{{{description}}}</div>{{/description}}
+        {{#content}}<div class="atlas-focus-text">{{{content}}}</div>{{/content}}
+        <div class="atlas-focus-actions">
+            {{^content}}<a class="btn btn-primary" href="{{url}}">{{#str}} hero_open, format_atlas {{/str}}</a>{{/content}}
+            {{#canmark}}
+            <button type="button" class="btn {{#done}}btn-outline-secondary{{/done}}{{^done}}btn-success{{/done}}" data-atlas-action="mark"
+                    data-cmid="{{id}}" data-done="{{#done}}1{{/done}}">
+                {{#done}}{{#str}} markundone, format_atlas {{/str}}{{/done}}{{^done}}{{#str}} markdone, format_atlas {{/str}}{{/done}}
+            </button>
+            {{/canmark}}
+        </div>
+        {{#next}}
+        <div class="atlas-upnext" data-atlas="upnext" data-cmid="{{id}}" data-url="{{url}}">
+            <p class="atlas-hero-kicker" data-atlas="upnext-label">{{#str}} upnext, format_atlas {{/str}}</p>
+            <p class="mb-2"><strong>{{name}}</strong> <span class="atlas-muted">{{type}}</span></p>
+            <a class="btn btn-outline-primary btn-sm" href="{{url}}" data-atlas-focus="{{id}}">{{#str}} upnext_go, format_atlas {{/str}}</a>
+            <button type="button" class="btn btn-link btn-sm" data-atlas-action="upnext-stay" hidden>{{#str}} upnext_stay, format_atlas {{/str}}</button>
+        </div>
+        {{/next}}
+    </div>
+    <div class="atlas-focus-side">
+        {{> format_atlas/local/timer }}
+        <nav aria-label="{{#str}} steps, format_atlas {{/str}}">
+            <h4 class="h6">{{#str}} steps, format_atlas {{/str}}</h4>
+            <ol class="atlas-steps list-unstyled">
+                {{#steps}}
+                <li class="{{#done}}is-done{{/done}}{{#iscurrent}} is-current{{/iscurrent}}">
+                    {{#url}}<a href="{{url}}" data-atlas-focus="{{id}}"{{#iscurrent}} aria-current="step"{{/iscurrent}}>{{name}}</a>{{/url}}{{^url}}{{name}}{{/url}}
+                    {{#done}}<span class="atlas-sr">{{#str}} state_done, format_atlas {{/str}}</span>{{/done}}
+                </li>
+                {{/steps}}
+            </ol>
+        </nav>
+    </div>
+</div>
+{{/current}}

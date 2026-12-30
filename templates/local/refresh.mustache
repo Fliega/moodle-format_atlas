@@ -1,0 +1,45 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template format_atlas/local/refresh
+
+    Window of the brain refresh. The questions are filled in by the script.
+
+    Example context (json):
+    {}
+}}
+<div class="format-atlas-root atlas-refresh" data-atlas="refresh">
+    <div class="d-flex justify-content-between small atlas-muted">
+        <span data-atlas="refresh-section"></span><span data-atlas="refresh-count"></span>
+    </div>
+    <div aria-live="polite">
+        <p class="atlas-plain atlas-refresh-question" data-atlas="refresh-question"></p>
+        <div class="atlas-answer" data-atlas="refresh-answer" hidden>
+            <p class="small mb-1"><strong>{{#str}} refresh_answer, format_atlas {{/str}}</strong></p>
+            <p class="atlas-plain mb-0" data-atlas="refresh-answer-text"></p>
+        </div>
+    </div>
+    <button type="button" class="btn btn-link btn-sm ps-0" data-atlas-refresh="explain" hidden>{{#str}} refresh_explain, format_atlas {{/str}}</button>
+    <button type="button" class="btn btn-primary" data-atlas-refresh="show">{{#str}} refresh_show, format_atlas {{/str}}</button>
+    <div class="atlas-ratings" data-atlas="refresh-ratings" role="group" aria-label="{{#str}} refresh_rate, format_atlas {{/str}}" hidden>
+        <button type="button" class="btn btn-outline-secondary" data-atlas-rating="1">{{#str}} rating_1, format_atlas {{/str}}</button>
+        <button type="button" class="btn btn-outline-secondary" data-atlas-rating="2">{{#str}} rating_2, format_atlas {{/str}}</button>
+        <button type="button" class="btn btn-outline-secondary" data-atlas-rating="3">{{#str}} rating_3, format_atlas {{/str}}</button>
+        <button type="button" class="btn btn-outline-secondary" data-atlas-rating="4">{{#str}} rating_4, format_atlas {{/str}}</button>
+    </div>
+    <p class="atlas-wizard-error" role="alert" data-atlas="refresh-error"></p>
+</div>

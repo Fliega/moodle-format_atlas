@@ -1,0 +1,54 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template format_atlas/local/header
+
+    Tools above the course: search, reading aids and the preview as a learner.
+
+    Example context (json):
+    {
+        "archetypelabel": "University",
+        "canpreview": true, "preview": "", "previewname": "", "previewoff": "#",
+        "previews": [{"label": "Learner who struggles", "url": "#", "active": false}],
+        "comfort": {"options": [{"key": "dyslexia", "label": "Easy to read letters", "hint": "Wider spacing", "active": true}]}
+    }
+}}
+<div class="atlas-tools d-flex flex-wrap align-items-center justify-content-end">
+    <button type="button" class="btn btn-outline-secondary btn-sm atlas-search" data-atlas-action="palette" aria-haspopup="dialog">
+        <i class="icon fa fa-magnifying-glass" aria-hidden="true"></i>{{#str}} search_open, format_atlas {{/str}}
+        <kbd class="atlas-kbd d-none d-md-inline" data-atlas="shortcut">Ctrl K</kbd>
+    </button>
+    {{> format_atlas/local/comfort_menu }}
+    {{#canpreview}}
+    <details class="atlas-menu">
+        <summary class="btn btn-outline-secondary btn-sm">
+            <i class="icon fa fa-eye" aria-hidden="true"></i>{{#str}} preview_as, format_atlas {{/str}}
+        </summary>
+        <ul class="atlas-menu-list list-unstyled">
+            {{#previews}}
+            <li><a class="atlas-menu-item" href="{{url}}"{{#active}} aria-current="true"{{/active}}>{{label}}</a></li>
+            {{/previews}}
+        </ul>
+    </details>
+    {{/canpreview}}
+</div>
+{{#previewname}}
+<div class="alert alert-info d-flex flex-wrap align-items-center justify-content-between atlas-preview" role="status">
+    <span>{{#str}} preview_notice, format_atlas, {{previewname}} {{/str}}</span>
+    <a class="btn btn-sm btn-secondary" href="{{previewoff}}">{{#str}} preview_leave, format_atlas {{/str}}</a>
+</div>
+{{/previewname}}

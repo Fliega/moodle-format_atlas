@@ -1,0 +1,52 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template format_atlas/pages/audit
+
+    Audit log of a course.
+
+    Example context (json):
+    {
+        "title": "Audit log", "comfort": {"classes": ""}, "hasentries": true, "isintact": true, "total": 1, "sealed": 1, "waiting": 0, "last": "ab12",
+        "csvurl": "#", "paging": "", "broken": 0,
+        "entries": [{"id": 1, "time": "1/03/27, 10:00:00", "person": "Ann Lee", "event": "Completed", "item": "Quiz", "details": "", "fingerprint": "ab12", "imported": false}]
+    }
+}}
+<div class="format-atlas-root atlas-page {{comfort.classes}}">
+    <h2>{{title}}</h2>
+    {{#hasentries}}
+    {{#isintact}}<div class="alert alert-success" role="status">{{#str}} audit_intact, format_atlas, {"sealed": {{sealed}}, "waiting": {{waiting}} } {{/str}}</div>{{/isintact}}
+    {{^isintact}}<div class="alert alert-danger" role="alert">{{#str}} audit_broken, format_atlas, {{broken}} {{/str}}</div>{{/isintact}}
+    {{#last}}<p class="small atlas-code">{{#str}} audit_last, format_atlas {{/str}} {{last}}</p>{{/last}}
+    <p><a class="btn btn-outline-secondary btn-sm" href="{{csvurl}}">{{#str}} audit_csv, format_atlas {{/str}}</a></p>
+    <div class="atlas-tablewrap" tabindex="0" role="region" aria-label="{{title}}">
+        <table class="table table-sm">
+            <thead><tr>
+                <th scope="col">{{#str}} auditcolumn_id, format_atlas {{/str}}</th><th scope="col">{{#str}} auditcolumn_time, format_atlas {{/str}}</th>
+                <th scope="col">{{#str}} auditcolumn_person, format_atlas {{/str}}</th><th scope="col">{{#str}} auditcolumn_event, format_atlas {{/str}}</th>
+                <th scope="col">{{#str}} auditcolumn_item, format_atlas {{/str}}</th><th scope="col">{{#str}} auditcolumn_details, format_atlas {{/str}}</th>
+            </tr></thead>
+            <tbody>
+                {{#entries}}<tr title="{{fingerprint}}"><td>{{id}}</td><td>{{time}}</td><td>{{person}}</td><td>{{event}}{{#imported}} <span class="atlas-pill">{{#str}} audit_imported, format_atlas {{/str}}</span>{{/imported}}</td><td>{{item}}</td><td class="small">{{details}}</td></tr>{{/entries}}
+            </tbody>
+        </table>
+    </div>
+    {{{paging}}}
+    {{/hasentries}}
+    {{^hasentries}}<p class="atlas-empty">{{#str}} audit_empty, format_atlas {{/str}}</p>{{/hasentries}}
+    <p class="small atlas-muted">{{#str}} audit_limits, format_atlas {{/str}}</p>
+</div>

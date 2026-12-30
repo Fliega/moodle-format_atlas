@@ -1,0 +1,52 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template format_atlas/pages/preflight
+
+    Checks before a course opens.
+
+    Example context (json):
+    {
+        "title": "Readiness check", "comfort": {"classes": ""}, "action": "#", "sesskey": "abc", "state": "warn", "statetext": "Nearly ready",
+        "ishidden": true, "canshow": true,
+        "checks": [{"key": "dates", "state": "good", "isgood": true, "statelabel": "Good", "title": "Dates", "text": "", "places": [], "more": 0}]
+    }
+}}
+<div class="format-atlas-root atlas-page {{comfort.classes}}">
+    <h2>{{title}}</h2>
+    <div class="atlas-light is-{{state}}" role="status"><span class="atlas-light-dot" aria-hidden="true"></span><strong>{{statetext}}</strong></div>
+    <ul class="atlas-checks list-unstyled">
+        {{#checks}}
+        <li class="is-{{state}}">
+            <i class="icon fa {{#isgood}}fa-circle-check{{/isgood}}{{^isgood}}fa-triangle-exclamation{{/isgood}}" aria-hidden="true"></i>
+            <div>
+                <strong>{{title}}</strong> <span class="small">{{statelabel}}</span>
+                {{#text}}<p class="mb-1">{{text}}</p>{{/text}}
+                {{^isgood}}<ul class="atlas-pills list-unstyled mb-0">{{#places}}<li class="atlas-pill">{{.}}</li>{{/places}}{{#more}}<li class="atlas-pill">+ {{more}}</li>{{/more}}</ul>{{/isgood}}
+            </div>
+        </li>
+        {{/checks}}
+    </ul>
+    {{#canshow}}
+    <form method="post" action="{{action}}">
+        <input type="hidden" name="sesskey" value="{{sesskey}}">
+        <p>{{#str}} preflight_hidden, format_atlas {{/str}}</p>
+        <button type="submit" name="do" value="show" class="btn btn-primary">{{#str}} preflight_show, format_atlas {{/str}}</button>
+    </form>
+    {{/canshow}}
+    <p class="small atlas-muted">{{#str}} preflight_limits, format_atlas {{/str}}</p>
+</div>

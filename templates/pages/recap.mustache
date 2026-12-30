@@ -1,0 +1,60 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template format_atlas/pages/recap
+
+    What a learner has reached in a course.
+
+    Example context (json):
+    {
+        "title": "Course recap", "comfort": {"classes": ""}, "course": "Data science", "isempty": false, "percent": 60, "done": 12, "total": 20,
+        "time": "14 h", "hasstreak": true, "streak": 9, "peak": "7 am - 8 am", "hashours": true,
+        "hours": [{"hour": "7 am", "height": 100, "minutes": "40 min", "peak": true, "tick": false}],
+        "comeback": {"name": "Quiz 2", "from": "40 %", "to": "90 %", "days": "3 days"}, "topics": ["Tables"]
+    }
+}}
+<div class="format-atlas-root atlas-page {{comfort.classes}}">
+    <h2>{{title}}</h2>
+    {{#isempty}}<p class="atlas-empty">{{#str}} recap_empty, format_atlas {{/str}}</p>{{/isempty}}
+    {{^isempty}}
+    <div class="atlas-recap" data-atlas="recap" data-course="{{course}}">
+        <div class="atlas-stat atlas-stat-wide" data-atlas-stat>
+            <span class="atlas-stat-value">{{percent}} %</span>
+            <span class="atlas-stat-label">{{#str}} recap_done, format_atlas, {"done": {{done}}, "total": {{total}} } {{/str}}</span>
+        </div>
+        {{#time}}<div class="atlas-stat" data-atlas-stat><span class="atlas-stat-value">{{time}}</span><span class="atlas-stat-label">{{#str}} recap_time, format_atlas {{/str}}</span></div>{{/time}}
+        {{#hasstreak}}<div class="atlas-stat" data-atlas-stat><span class="atlas-stat-value">{{streak}}</span><span class="atlas-stat-label">{{#str}} recap_streak, format_atlas {{/str}}</span></div>{{/hasstreak}}
+        {{#peak}}<div class="atlas-stat" data-atlas-stat><span class="atlas-stat-value">{{peak}}</span><span class="atlas-stat-label">{{#str}} recap_peak, format_atlas {{/str}}</span></div>{{/peak}}
+        {{#comeback}}<div class="atlas-stat" data-atlas-stat><span class="atlas-stat-value">{{from}} &rarr; {{to}}</span><span class="atlas-stat-label">{{#str}} recap_comeback, format_atlas {{/str}}: {{name}}, {{days}}</span></div>{{/comeback}}
+    </div>
+    {{#hashours}}
+    <section class="atlas-panel">
+        <h3 class="h6">{{#str}} recap_hours, format_atlas {{/str}}</h3>
+        <ul class="atlas-hours list-unstyled">
+            {{#hours}}<li><span class="atlas-hours-bar{{#peak}} is-peak{{/peak}}" style="height: {{height}}%" title="{{hour}}: {{minutes}}"></span><span class="atlas-hours-label{{^tick}} atlas-sr{{/tick}}">{{hour}}<span class="atlas-sr">: {{minutes}}</span></span></li>{{/hours}}
+        </ul>
+    </section>
+    {{/hashours}}
+    <section class="atlas-panel">
+        <h3 class="h6">{{#str}} recap_topics, format_atlas {{/str}}</h3>
+        <ul class="atlas-pills list-unstyled mb-0">{{#topics}}<li class="atlas-pill">{{.}}</li>{{/topics}}</ul>
+        {{^topics}}<p class="mb-0 atlas-muted">{{#str}} recap_notopics, format_atlas {{/str}}</p>{{/topics}}
+    </section>
+    <button type="button" class="btn btn-outline-secondary" data-atlas-recap="save"><i class="icon fa fa-download" aria-hidden="true"></i>{{#str}} recap_save, format_atlas {{/str}}</button>
+    <p class="small atlas-muted mt-2">{{#str}} recap_private, format_atlas {{/str}}</p>
+    {{/isempty}}
+</div>

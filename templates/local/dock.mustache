@@ -1,0 +1,87 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template format_atlas/local/dock
+
+    Tools of authors above the sections while editing.
+
+    Example context (json):
+    {
+        "canuse": true, "userid": 2, "ai": false, "pro": false, "isempty": false,
+        "pacing": {"hassections": false, "sections": [], "state": "balanced", "summary": "On average 45 min per section.", "budgetheight": 66},
+        "pages": [{"label": "Readiness check", "url": "#"}],
+        "archetypes": [{"value": "university", "name": "University", "active": true}],
+        "themes": [{"value": "stem", "name": "Science", "active": true, "image": "#"}],
+        "rules": [{"id": 1, "source": 2, "target": 3, "sourcename": "Tables", "targetname": "Bayes", "type": "Mastered", "min": "85 %"}],
+        "map": {"hascards": false}
+    }
+}}
+<section class="atlas-dock" data-atlas="dock" data-userid="{{userid}}"{{#ai}} data-ai="1"{{/ai}} aria-label="{{#str}} dock, format_atlas {{/str}}">
+    {{#canuse}}
+    {{#isempty}}
+    <div class="atlas-dock-start">
+        <div>
+            <h3 class="h5 mb-1">{{#str}} dock_empty, format_atlas {{/str}}</h3>
+            <p class="mb-0 atlas-muted">{{#str}} dock_empty_text, format_atlas {{/str}}</p>
+        </div>
+        <button type="button" class="btn btn-primary" data-atlas-dock="kickstart">{{#str}} kickstart, format_atlas {{/str}}</button>
+    </div>
+    {{/isempty}}
+    <div class="atlas-dock-bar">
+        {{^isempty}}
+        <button type="button" class="btn btn-primary btn-sm" data-atlas-dock="kickstart">
+            <i class="icon fa fa-wand-magic-sparkles" aria-hidden="true"></i>{{#str}} kickstart, format_atlas {{/str}}
+        </button>
+        {{/isempty}}
+        <button type="button" class="btn btn-outline-secondary btn-sm" data-atlas-dock="beautify">
+            <i class="icon fa fa-paintbrush" aria-hidden="true"></i>{{#str}} beautify, format_atlas {{/str}}
+        </button>
+        <button type="button" class="btn btn-outline-secondary btn-sm atlas-dock-more" data-atlas-dock="pro" aria-expanded="{{#pro}}true{{/pro}}{{^pro}}false{{/pro}}" aria-controls="atlas-dock-pro">
+            <i class="icon fa fa-sliders" aria-hidden="true"></i>{{#str}} powertools, format_atlas {{/str}}
+        </button>
+    </div>
+    {{/canuse}}
+    <div data-atlas="pacing" aria-live="polite">{{#pacing}}{{> format_atlas/local/pacing }}{{/pacing}}</div>
+    {{#canuse}}
+    <div id="atlas-dock-pro" class="atlas-dock-pro" data-atlas="dock-pro"{{^pro}} hidden{{/pro}}>
+        <div class="atlas-dock-column">
+            <h3 class="h6">{{#str}} rules, format_atlas {{/str}}</h3>
+            <p class="small atlas-muted">{{#str}} rules_hint, format_atlas {{/str}}</p>
+            <ul class="list-unstyled atlas-rules">
+                {{#rules}}
+                <li>
+                    <button type="button" class="btn btn-link btn-sm" data-atlas-dock="rule" data-source="{{source}}" data-target="{{target}}">
+                        {{sourcename}} <span aria-hidden="true">&rarr;</span><span class="atlas-sr">{{#str}} rule_opens, format_atlas {{/str}}</span> {{targetname}}
+                    </button>
+                    <span class="small atlas-muted">{{type}} {{min}}</span>
+                    <button type="button" class="btn btn-sm btn-link atlas-rule-remove" data-atlas-dock="unrule" data-id="{{id}}">
+                        <i class="icon fa fa-xmark" aria-hidden="true"></i><span class="atlas-sr">{{#str}} rule_remove, format_atlas {{/str}}: {{sourcename}}, {{targetname}}</span>
+                    </button>
+                </li>
+                {{/rules}}
+            </ul>
+            <button type="button" class="btn btn-outline-secondary btn-sm" data-atlas-dock="rule">{{#str}} rule_add, format_atlas {{/str}}</button>
+            <h3 class="h6 mt-4">{{#str}} dock_pages, format_atlas {{/str}}</h3>
+            <ul class="list-unstyled mb-0">
+                {{#pages}}<li><a href="{{url}}">{{label}}</a></li>{{/pages}}
+            </ul>
+        </div>
+        <div class="atlas-dock-map" data-atlas="rulemap">{{#map}}{{> format_atlas/lenses/skilltree }}{{/map}}</div>
+    </div>
+    <template data-atlas="kickstart">{{> format_atlas/local/kickstart }}</template>
+    {{/canuse}}
+</section>

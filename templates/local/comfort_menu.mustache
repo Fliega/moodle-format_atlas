@@ -1,0 +1,42 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template format_atlas/local/comfort_menu
+
+    Reading aids that a person switches on for all courses.
+
+    Example context (json):
+    {
+        "comfort": {"options": [{"key": "dyslexia", "label": "Easy to read letters", "hint": "Wider spacing", "active": true}]}
+    }
+}}
+<details class="atlas-menu" data-atlas="comfort">
+    <summary class="btn btn-outline-secondary btn-sm">
+        <i class="icon fa fa-universal-access" aria-hidden="true"></i>{{#str}} comfort, format_atlas {{/str}}
+    </summary>
+    <div class="atlas-menu-list" role="group" aria-label="{{#str}} comfort, format_atlas {{/str}}">
+        {{#comfort.options}}
+        <label class="atlas-menu-item atlas-comfort-option">
+            <input type="checkbox" class="form-check-input" data-atlas-comfort="{{key}}"{{#active}} checked{{/active}}>
+            <span>
+                <span class="d-block">{{label}}</span>
+                <span class="d-block small atlas-muted">{{hint}}</span>
+            </span>
+        </label>
+        {{/comfort.options}}
+    </div>
+</details>
