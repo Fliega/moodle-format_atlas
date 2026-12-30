@@ -109,8 +109,9 @@ Figures of version 1.0.0, measured in December 2026.
 | Server time with 300 learners | 0.1 to 0.2 seconds for the course page and the insights, Moodle 5.3 on PostgreSQL |
 | Backup and restore with 300 learners | Complete, 87 seconds; without user data 2 seconds and nothing personal in the copy |
 | Access | Teacher, tutor with and without a group, learner and outsider on all teacher pages: each sees only what the role allows |
-| Failures | Requests without a network and with an ended session, a changed entry in the audit log |
-| Help from AI | Tried with one local model (qwen2.5:7b through Ollama) on Moodle 5.3 |
+| Failures | Requests without a network, to a server that answers with 503 or not at all, and with an ended session; a changed entry in the audit log |
+| Help from AI | Tried with one local model (qwen2.5:7b through Ollama) on Moodle 4.5 and 5.3 |
+| Moodle App | Cards, locked sections, completion and review questions in the web build of the app, with Moodle 4.5 and 5.3 |
 
 Not tested: many people at the same time, iPhones and iPads, screen readers with real users, and AI providers other than the one
 named. The figures do not replace a trial on your own site. How to repeat the tests is described in the [test plan](docs/TEST_PLAN.md).
