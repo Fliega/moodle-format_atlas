@@ -6,73 +6,58 @@ Atlas Course Format: cards, timeline and learning paths
 
 ## Short summary
 
-Course format with six views, learning paths, mastery tracking, spaced review and teacher insights. Cards, syllabus, timeline, focus mode and skill map for universities, schools and company training. For Moodle 4.5 to 5.3.
+Course format with six views of one course: cards, syllabus, timeline, focus, skill map, topics. With learning paths, mastery estimates from quizzes, review questions and a workload bar for teachers. For Moodle 4.5 to 5.3.
 
 ## Description
 
-Atlas is one of the most feature-rich course formats for Moodle. It shows the same course as cards, syllabus, timeline, focus view, skill map or topics, and it uses completion, grades and quiz answers to tell learners what comes next.
+It is Sunday evening, and a student has twenty minutes left for your course. They open it, scroll past nine weeks of sections and try to remember where they stopped. By the time they have found the place, they have fifteen.
 
-Most course formats change how sections look. Atlas also helps with three questions that a list of sections leaves open: What should I do now? What am I about to forget? Where does my class get stuck?
+Atlas is a course format, so it changes the course page itself. A line at the top names the next activity, and everybody can choose how to look at the course: as cards, syllabus, timeline, skill map, plain topics, or one activity at a time. Moodle remembers the choice. For teachers it is one of the most feature-rich formats, with a setup from an outline, rules between sections and a page that shows where people are stuck.
 
-### For students
+**From an outline to a course**
 
-The banner on the course page names the next activity. Students choose the view that suits them, and the course opens in it again next time. Someone planning the term uses the timeline, someone with half an hour opens the focus view, which shows one activity at a time with a study timer.
+Suppose your plan is in a text file. One line says "Week 1: Cells and tissue - 45 min", and below it are two lines with a dash, for reading and discussion. Turn editing on, select Set up the course and paste the plan. You see the sections and activities before anything is created. What is in the course already stays.
 
-After a quiz, the format estimates how well each section has been mastered. Questions from the student's own quiz answers return shortly before they would be forgotten, eight at most, which takes about two minutes. If a result was weak, the course page links to earlier activities on the same topic.
+Then look at the workload bar. It adds up the minutes of each section. The limit is 120 minutes unless you change it, so a week with 210 stands out before your students complain about it. The minutes are estimates. Correct them where you know better.
 
-Each section has a side panel for questions to the teachers, votes and small study groups. Reading aids offer wider letters, a reading ruler and strong contrast. The Moodle App shows cards, focus view and skill map.
+**What happens after a weak quiz**
 
-### For teachers
+Say a student gets 55 percent in the genetics quiz. Below 70 percent, the course page lists earlier activities on the same topic. Questions the student has already answered come back shortly before they would be forgotten, at most eight in a round, and only when the quiz itself already shows the right answer.
 
-- Paste an outline or choose a Word file or PDF, check the preview, and create sections and activities from it.
-- Add ready sequences for a flipped classroom, lecture, seminar, laboratory session or work instruction.
-- See the workload of every section and move activities before a week gets too full.
-- Build learning paths: a section opens after completion, at a level of mastery, after a test or for a cohort.
-- Open Insights to see where students have stopped, and send them a reminder.
-- Run a live session with a timer and a list of what students find unclear.
-- Check dates, workload and missing descriptions of pictures before the course opens, and move all dates for the next term.
+You can also keep the next section closed until the one before is done or is mastered to a percentage you set. The lock is real, in the Moodle app too. Mastery is estimated from quiz answers. Sections without a quiz only know "done" and "not done".
 
-### For institutions and company training
+**Can I switch an existing course?**
 
-Required sections can be kept in a master course. Linked courses receive changes to texts and files, and teachers there cannot edit these sections. An audit log seals every completion and sign-off, so later changes are noticed. Learners can issue a record of finished sections with credits (ECTS, CPD, CEU and others) and skills. A code on the record lets others check it.
+Yes. Atlas uses normal sections and activities, so grades and completion stay, and you can go back. Views, rules and other settings of the format do not move to another format.
 
-Parents, advisers or line managers can be given read-only access to the progress of a person. Events can be sent to Slack, Microsoft Teams or another system.
+If you mainly want to draw a map with prerequisites, look at Skill Tree (format_skilltree). For one path with points and streaks there is Pathway Map (format_pathway). Neither is needed for Atlas, and a course uses one format at a time.
 
-### Switching an existing course
+**About the risk figure**
 
-The format uses ordinary sections and activities. When you switch a course to it, activities, grades and completion stay as they are, and switching back is possible. Enable completion tracking to see progress. Mastery and review questions need quizzes.
+The Insights page shows who has stopped and who may fall behind. It counts absence, overdue work and low grades. It knows nothing about an extension you have granted or an illness, so treat it as a reason to ask.
 
-### Privacy
+I have tried Atlas with a course of 300 test learners, but not with many people at the same moment, and not on iPhones.
 
-The format stores the chosen view, reading aids, study time, questions, signals, review cards and issued records in the database of your Moodle site. The Privacy API covers export and deletion. Totals about learners appear only from five people on, separate groups are respected, and hidden grades stay hidden. Nothing leaves your site unless an administrator sets up an address for messages or an AI provider in Moodle.
+**Before the first course**
 
-### Optional help from AI
+No other plugin is required. After the installation, choose Atlas format in the course settings and switch on activity completion. Reminders and the risk figures need cron. Outlines can also come from a Word file or a PDF; for PDF the server needs Ghostscript, and scanned pages cannot be read. Defaults are under Site administration > Plugins > Course formats > Atlas format.
 
-If your site has an AI provider set up in Moodle, it can turn a syllabus into an outline, write a summary after an absence and explain a review question. Without one, these buttons do not appear and all other features work.
+**What is stored, and what can leave the site**
 
-### Setting up a course
+Atlas stores study time, questions to teachers, review cards, issued learner records and the reading aids somebody has chosen. The Privacy API exports and deletes them. The audit log, if you use it, keeps its entries without the name.
 
-1. Install the plugin. It has no dependencies.
-2. In the course settings, set the course format to Atlas format and enable completion tracking.
-3. Turn editing on and select Set up the course.
+Nothing is sent out by default. An administrator can add an address for messages, for example in Slack or Teams, and Atlas can use an AI provider if one is set up in Moodle. Without a provider those buttons do not appear.
 
-### Limits
+## Pictures
 
-- Minutes and workload are estimates until a teacher corrects them.
-- In linked courses, quizzes and assignments are copied once and not updated later, so that no work of learners is lost.
-- Reading a PDF outline needs Ghostscript on the server, and scanned pages cannot be read.
-- Reminders, risk figures and master courses depend on cron.
+The first picture is the header drawing of the README as a still PNG. The others are screenshots of a running Moodle, in this order:
 
-### Tests
-
-Version 1.0.1 was checked with 95 unit tests on Moodle 4.5 and 5.3 (PostgreSQL, MariaDB and MySQL), 18 browser scenarios with accessibility checks, and before the first release with a course of 300 learners. These figures do not replace a trial on your own site.
-
-### Related course formats
-
-- Skill tree (format_skilltree): a map of sections that teachers draw themselves, with prerequisites, experience points, tiers and badges. Moodle 4.5 to 5.3. Optional.
-- Pathway Map (format_pathway): one path of activities with points, streaks, a review queue, a leaderboard and team challenges. Moodle 5.0 to 5.3. Optional.
-
-Each is a separate plugin and works without the others.
+1. Atlas. One course in the middle, six views around it: cards, syllabus, timeline, focus, skill map and topics. The same section is marked in every view.
+2. A Moodle course as cards: a box to go on where the learner stopped, a hint to repeat two pages after a weak quiz, and sections with pictures and progress.
+3. The skill map of the same course: sections as connected boxes, mastered ones in green, open ones in blue, locked ones with a dashed line.
+4. The syllabus view: a table with learning outcomes, workload, share of the grade and due dates for each section.
+5. The focus view with a single page to read, a study timer of 25 minutes and the steps before and after it.
+6. Insights for teachers: 300 learners, 37 of them with a high risk, and a bar for each section that shows how many learners are there now.
 
 ## Tags
 
