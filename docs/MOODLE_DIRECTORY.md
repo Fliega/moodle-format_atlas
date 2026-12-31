@@ -10,7 +10,7 @@ Course format with six views of one course: cards, syllabus, timeline, focus, sk
 
 ## Description
 
-`Course format` `course/format/atlas`
+`Course format [course/format/atlas]`
 
 One course, six ways to look at it. Atlas is a course format for the Moodle course page that shows students where to go on and teachers where people are stuck. It needs no other plugin.
 
