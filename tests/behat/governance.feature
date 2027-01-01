@@ -87,6 +87,41 @@ Feature: Pages for teachers and institutions
     And I should not see "Readiness check"
     And I should not see "See as"
 
+  Scenario Outline: The list of learners in care is closed for people who look after nobody
+    Given the following "users" exist:
+      | username |
+      | newcomer |
+    When I log in as "<user>"
+    Then the list of learners in my care is refused
+
+    Examples:
+      | user     |
+      | student1 |
+      | teacher1 |
+      | newcomer |
+      | guest    |
+
+  Scenario: A parent sees the child, and a manager an empty list
+    Given the following "users" exist:
+      | username | firstname | lastname |
+      | parent1  | Pat       | Lee      |
+      | manager1 | Max       | Moore    |
+    And the following "roles" exist:
+      | shortname | name   | context_user | format/atlas:viewmentorportal |
+      | parent    | Parent | 1            | allow                         |
+    And the following "role assigns" exist:
+      | user     | role    | contextlevel | reference |
+      | parent1  | parent  | User         | student1  |
+      | manager1 | manager | System       |           |
+    When I log in as "parent1"
+    And I visit "/course/format/atlas/mentor.php"
+    Then I should see "Ann Lee" in the ".atlas-page" "css_element"
+    And I should not see "Ben Ross"
+    When I log out
+    And I log in as "manager1"
+    And I visit "/course/format/atlas/mentor.php"
+    Then I should see "You look after nobody on this site."
+
   Scenario: Moving the course to the next term keeps the content
     Given "student1" has finished section "1" of atlas course "C1"
     When I am on the "C1" "format_atlas > Rollover" page logged in as "teacher1"

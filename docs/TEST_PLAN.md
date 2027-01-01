@@ -129,6 +129,9 @@ About 15 minutes.
 
 - [ ] TP-50 `at_tutor` sees only "Lab group B & C" in insights, questions and names. `at_nogroup` sees nobody.
 - [ ] TP-51 `at_s3` opens the addresses of *Insights*, *Master course*, *Audit log* and *Next term*: refused.
+- [ ] TP-74 `at_s3`, `at_tutor`, `at_outsider` and a guest open `/course/format/atlas/mentor.php` without a number: no permission.
+  The parent of TP-44 gets the list. A manager to whom nobody is assigned gets the list with "You look after nobody on this
+  site". *Automatic: governance_test.php, governance.feature*
 - [ ] TP-52 `at_outsider` opens any page of the course: refused.
 - [ ] TP-53 The address of another course or section in a request gives an error and no data.
 - [ ] TP-54 A quiz that does not show right answers gives no review questions. A hidden grade does not appear anywhere.

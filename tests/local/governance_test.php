@@ -291,6 +291,65 @@ final class governance_test extends \advanced_testcase {
     }
 
     /**
+     * People who look after nobody are refused, instead of finding an empty list.
+     */
+    public function test_mentor_page_refused(): void {
+        global $DB;
+        $generator = $this->getDataGenerator();
+        $student = \context_user::instance($this->student->id);
+        $powerless = $generator->create_user();
+        role_assign($generator->create_role(), $powerless->id, $student->id);
+        $former = $generator->create_user();
+        $roleid = $generator->create_role();
+        assign_capability(mentor::CAPABILITY, CAP_ALLOW, $roleid, \context_system::instance()->id);
+        role_assign($roleid, $former->id, $student->id);
+        role_unassign($roleid, $former->id, $student->id);
+        $people = [
+            'student' => $this->student,
+            'teacher' => $generator->create_and_enrol($this->course, 'editingteacher'),
+            'no course' => $generator->create_user(),
+            'role without the right' => $powerless,
+            'role taken away' => $former,
+            'guest' => $DB->get_record('user', ['username' => 'guest']),
+        ];
+        foreach ($people as $who => $person) {
+            $this->setUser($person);
+            foreach ([0, (int) $this->student->id] as $userid) {
+                try {
+                    mentor::require_page($userid);
+                    $this->fail("Open for: {$who}, {$userid}");
+                } catch (\required_capability_exception $e) {
+                    $this->assertSame('nopermissions', $e->errorcode);
+                }
+            }
+        }
+        $this->setUser($this->student);
+        $this->expectException(\required_capability_exception::class);
+        require(__DIR__ . '/../../mentor.php');
+    }
+
+    /**
+     * The page opens for a parent and for a manager, who finds an empty list as long as nobody is assigned.
+     */
+    public function test_mentor_page_opens(): void {
+        global $DB, $PAGE;
+        $generator = $this->getDataGenerator();
+        $parent = $generator->create_user();
+        $roleid = $generator->create_role();
+        assign_capability(mentor::CAPABILITY, CAP_ALLOW, $roleid, \context_system::instance()->id);
+        role_assign($roleid, $parent->id, \context_user::instance($this->student->id)->id);
+        $manager = $generator->create_user();
+        role_assign($DB->get_field('role', 'id', ['shortname' => 'manager']), $manager->id, \context_system::instance()->id);
+        foreach ([[$parent, true], [$manager, false]] as [$person, $haspeople]) {
+            $this->setUser($person);
+            mentor::require_page(0);
+            mentor::require_page((int) $this->student->id);
+            $page = new \format_atlas\output\mentor((int) $person->id, 0);
+            $this->assertSame($haspeople, $page->export_for_template($PAGE->get_renderer('core'))['haspeople']);
+        }
+    }
+
+    /**
      * Locked sections are copied, protected, renewed and released.
      */
     public function test_blueprint(): void {

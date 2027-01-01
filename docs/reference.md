@@ -24,7 +24,7 @@ are enough.
 | Moodle | 5.0 to 5.3 LTS |
 | PHP | 8.2 or later, as required by the Moodle release |
 | Databases | PostgreSQL, MariaDB and MySQL (tested) |
-| Release | 1.1.0 (stable) |
+| Release | 1.1.1 (stable) |
 | Dependencies | None. PDF outlines need Ghostscript; help from AI needs an AI provider set up in Moodle. |
 
 ## Configuration

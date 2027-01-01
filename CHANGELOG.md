@@ -4,6 +4,13 @@ All notable changes to this project are documented in this file. The format is b
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses
 [semantic versioning](https://semver.org/spec/v2.0.0.html).
 
+## 1.1.1
+
+### Fixed
+
+- *Learners in my care* showed an empty list to people who look after nobody. They now get the message that they have no
+  permission. Managers still see the empty list, because their right counts for everybody.
+
 ## 1.1.0
 
 ### Changed
