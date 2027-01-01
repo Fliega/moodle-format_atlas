@@ -294,7 +294,6 @@ final class governance_test extends \advanced_testcase {
      * People who look after nobody are refused, instead of finding an empty list.
      */
     public function test_mentor_page_refused(): void {
-        // The page includes config.php, which needs the global $CFG on Moodle 5.0.
         global $CFG, $DB;
         $generator = $this->getDataGenerator();
         $student = \context_user::instance($this->student->id);

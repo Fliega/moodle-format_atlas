@@ -25,7 +25,7 @@
 
 use format_atlas\local\governance\mentor;
 
-require(__DIR__ . '/../../../config.php');
+require_once(__DIR__ . '/../../../config.php');
 
 require_login(null, false);
 $userid = optional_param('userid', 0, PARAM_INT);
