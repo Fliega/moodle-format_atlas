@@ -41,6 +41,13 @@ final class vote_question extends base {
         return new external_function_parameters([
             'courseid' => new external_value(PARAM_INT, 'Course id'),
             'id' => new external_value(PARAM_INT, 'Id of the question'),
+            'wanted' => new external_value(
+                PARAM_BOOL,
+                'Whether the vote should exist afterwards, null for the other state than now',
+                VALUE_DEFAULT,
+                null,
+                NULL_ALLOWED
+            ),
         ]);
     }
 
@@ -49,16 +56,19 @@ final class vote_question extends base {
      *
      * @param int $courseid Course id.
      * @param int $id Id of the question.
+     * @param bool|null $wanted Whether the vote should exist afterwards, null for the other state than now.
      * @return int
      */
-    public static function execute(int $courseid, int $id): int {
-        $params = self::validate_parameters(self::execute_parameters(), ['courseid' => $courseid, 'id' => $id]);
+    public static function execute(int $courseid, int $id, ?bool $wanted = null): int {
+        $params = self::validate_parameters(self::execute_parameters(), [
+            'courseid' => $courseid, 'id' => $id, 'wanted' => $wanted,
+        ]);
         global $USER;
         [$course] = self::as_learner($params['courseid']);
         features::require($course, 'showqa');
         $thread = qa::get($course, $params['id'], (int) $USER->id);
         self::section((int) $course->id, (int) $thread->sectionid);
-        return qa::vote($thread, (int) $USER->id);
+        return qa::vote($thread, (int) $USER->id, $params['wanted']);
     }
 
     /**

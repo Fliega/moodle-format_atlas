@@ -46,6 +46,16 @@ Feature: Questions, pods and signals of a section
     Then I should see "It is a habit." in the ".atlas-answer" "css_element"
     And the ".format-atlas-root" "css_element" should meet accessibility standards with "best-practice" extra tests
 
+  Scenario: A question stays in the field when the login has ended
+    Given I am on the "C1" "Course" page logged in as "student1"
+    And I click on "Questions and more" "button" in the ".atlas-card:nth-child(1)" "css_element"
+    And I click on "Ask a question" "text" in the ".atlas-drawer" "css_element"
+    And I set the field "Your question" to "Is n<30 enough?"
+    When the session of "student1" ends for the atlas format
+    And I click on "Send" "button" in the ".atlas-drawer" "css_element"
+    Then I should see "Your login has ended, and nothing was saved." in the ".atlas-drawer" "css_element"
+    And the field "Your question" matches value "Is n<30 enough?"
+
   Scenario: Joining and leaving a pod
     Given I am on the "C1" "Course" page logged in as "student1"
     When I click on "Questions and more" "button" in the ".atlas-card:nth-child(1)" "css_element"

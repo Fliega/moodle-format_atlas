@@ -87,9 +87,7 @@ class content extends content_base {
         $modinfo = $this->format->get_modinfo();
         foreach ($modinfo->sections[0] ?? [] as $cmid) {
             $cm = $modinfo->get_cm($cmid);
-            // The method exists since Moodle 5.0.
-            $canshow = !method_exists($cm, 'is_of_type_that_can_display') || $cm->is_of_type_that_can_display();
-            if ($canshow && $cm->is_visible_on_course_page()) {
+            if ($cm->is_of_type_that_can_display() && $cm->is_visible_on_course_page()) {
                 return true;
             }
         }

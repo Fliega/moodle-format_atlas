@@ -43,6 +43,17 @@ final class text {
     }
 
     /**
+     * Shortens a plain text. The function of Moodle reads it as HTML and loses what follows a sign such as "<".
+     *
+     * @param string $value Plain text.
+     * @param int $length Longest length in characters.
+     * @return string
+     */
+    public static function shorten(string $value, int $length): string {
+        return \core_text::strlen($value) > $length ? rtrim(\core_text::substr($value, 0, $length - 3)) . '...' : $value;
+    }
+
+    /**
      * Text such as "45 min" or "2 h 10 min".
      *
      * @param int $minutes Minutes.

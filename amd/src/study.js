@@ -60,6 +60,7 @@ const startBeat = (courseid, isStudying) => {
         }, {passive: true, capture: true});
     });
     const beat = () => {
+        // Nothing is sent from a hidden page: with an ended session, it would end a new login in another tab.
         const sectionid = currentSection();
         const isUsed = Date.now() - active < IDLE || isStudying();
         if (document.visibilityState !== 'visible' || !isUsed || !sectionid || failures > 2) {
@@ -75,6 +76,10 @@ const startBeat = (courseid, isStudying) => {
     };
     beat();
     window.setInterval(beat, BEAT);
+    // Somebody who comes back may have logged in again in another tab.
+    document.addEventListener('visibilitychange', () => {
+        failures = 0;
+    });
 };
 
 /**
@@ -96,6 +101,8 @@ const signal = async(courseid, button) => {
             sectionid: parseInt(group.dataset.sectionid, 10),
             cmid: parseInt(group.dataset.cmid, 10),
             signal: button.dataset.atlasSignal,
+            // What the person wants to see, so that a second try never takes back what the first one has stored.
+            wanted: button.getAttribute('aria-pressed') !== 'true',
         });
         buttons.forEach((other) => other.setAttribute('aria-pressed', String(other.dataset.atlasSignal === stored)));
         addToast(await getString(stored ? 'signal_thanks' : 'signal_removed', 'format_atlas'));

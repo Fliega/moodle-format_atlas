@@ -76,7 +76,9 @@ const showLens = async(lens, cmid = 0) => {
             Focus.refresh(course);
         }
     } catch (error) {
-        fail(error);
+        if (mine === request) {
+            fail(error);
+        }
     }
     if (mine === request) {
         region.setAttribute('aria-busy', 'false');
@@ -180,6 +182,9 @@ export const init = (courseid) => {
         document.addEventListener('core_course:manualcompletiontoggled', (event) => {
             if (event.detail.completed) {
                 UpNext.start(next, go);
+            } else {
+                // Marked by mistake: nobody is taken away from the page.
+                UpNext.cancel();
             }
         });
     }

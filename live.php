@@ -40,7 +40,7 @@ if (!$section || !$section->uservisible) {
 }
 $html = '';
 if (has_capability('moodle/course:update', $context)) {
-    $form = new \format_atlas\form\live_form($PAGE->url, ['id' => $course->id, 'section' => $sectionid]);
+    $form = new \format_atlas\form\live_form($PAGE->url->out(false), ['id' => $course->id, 'section' => $sectionid]);
     $row = live::get((int) $course->id, $sectionid);
     if ($row) {
         $form->set_data(array_intersect_key((array) $row, array_flip(['timestart', 'timeend', 'joinurl', 'recordingurl'])));

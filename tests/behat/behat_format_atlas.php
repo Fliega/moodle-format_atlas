@@ -36,6 +36,7 @@ class behat_format_atlas extends behat_base {
      * Recognised page names are:
      * | Page type                                                            | Identifier        |
      * | Insights, Preflight, Rollover, Blueprint, Audit, Record, Recap, Feed | Course short name |
+     * | Live (screen of the first section)                                   | Course short name |
      *
      * @param string $type Page type.
      * @param string $identifier Course short name.
@@ -43,10 +44,15 @@ class behat_format_atlas extends behat_base {
      */
     protected function resolve_page_instance_url(string $type, string $identifier): moodle_url {
         $page = core_text::strtolower($type);
+        $courseid = $this->get_course_id($identifier);
+        if ($page === 'live') {
+            $sectionid = get_fast_modinfo($courseid)->get_section_info(1)->id;
+            return new moodle_url('/course/format/atlas/live.php', ['id' => $courseid, 'section' => $sectionid]);
+        }
         if (!in_array($page, ['insights', 'preflight', 'rollover', 'blueprint', 'audit', 'record', 'recap', 'feed'], true)) {
             throw new ExpectationException("Unknown page '{$type}'", $this->getSession());
         }
-        return new moodle_url("/course/format/atlas/{$page}.php", ['id' => $this->get_course_id($identifier)]);
+        return new moodle_url("/course/format/atlas/{$page}.php", ['id' => $courseid]);
     }
 
     /**
@@ -62,6 +68,17 @@ class behat_format_atlas extends behat_base {
         $record = get_course($this->get_course_id($course));
         $person = $DB->get_record('user', ['username' => $user], '*', MUST_EXIST);
         behat_util::get_data_generator()->get_plugin_generator('format_atlas')->finish_section($record, $number, $person);
+    }
+
+    /**
+     * Ends the session of a person, as after a long break.
+     *
+     * @When the session of :username ends for the atlas format
+     * @param string $username User name.
+     */
+    public function the_session_ends(string $username): void {
+        global $DB;
+        \core\session\manager::destroy_user_sessions($DB->get_field('user', 'id', ['username' => $username], MUST_EXIST));
     }
 
     /**

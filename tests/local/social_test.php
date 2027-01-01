@@ -186,7 +186,7 @@ final class social_test extends \advanced_testcase {
     public function test_question_limit(): void {
         $student = $this->person('student');
         for ($i = 0; $i < qa::PER_DAY; $i++) {
-            $this->ask($student);
+            $this->ask($student, "Question $i");
         }
         $this->expectExceptionMessage(get_string('error_toomany', 'format_atlas'));
         $this->ask($student);

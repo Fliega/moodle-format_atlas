@@ -124,6 +124,23 @@ final class audit_log {
     }
 
     /**
+     * The entry of the last move to a new term that removed the work of the learners.
+     *
+     * @param int $courseid Course id.
+     * @return int Id of the entry, 0 without one.
+     */
+    public static function last_clearing(int $courseid): int {
+        global $DB;
+        $key = ['courseid' => $courseid, 'event_key' => 'rollover'];
+        foreach ($DB->get_records(self::TABLE, $key, 'id DESC', 'id, metadata_json') as $row) {
+            if (!empty(json_decode((string) $row->metadata_json, true)['cleared'])) {
+                return (int) $row->id;
+            }
+        }
+        return 0;
+    }
+
+    /**
      * Fingerprint of an entry.
      *
      * @param stdClass $row Entry.

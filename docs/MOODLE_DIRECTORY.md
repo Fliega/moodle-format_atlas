@@ -6,7 +6,7 @@ Atlas Course Format: cards, timeline and learning paths
 
 ## Short summary
 
-Course format with six views of one course: cards, syllabus, timeline, focus, skill map, topics. With learning paths, mastery estimates from quizzes, review questions and a workload bar for teachers. For Moodle 4.5 to 5.3.
+Course format with six views of one course: cards, syllabus, timeline, focus, skill map, topics. With learning paths, mastery estimates from quizzes, review questions and a workload bar for teachers. For Moodle 5.0 to 5.3.
 
 ## Description
 

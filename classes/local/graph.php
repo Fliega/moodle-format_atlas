@@ -262,15 +262,19 @@ final class graph {
             return $DB->record_exists('cohort_members', ['cohortid' => $rule['cohortid'], 'userid' => $userid]);
         }
         $learner = learner::for_user($courseid, $userid);
+        $source = $learner->modinfo->get_section_info_by_id($rule['source']);
+        if ($source && !$source->visible) {
+            // Nobody can work in a section that a teacher has hidden, so it blocks nobody.
+            return true;
+        }
         if ($rule['type'] === self::DIAGNOSTIC) {
             return ($learner->grade_percent($rule['cmid']) ?? -1) >= $rule['min'];
         }
         if ($learner->is_exempt($rule['source'])) {
             return true;
         }
-        $source = $learner->modinfo->get_section_info_by_id($rule['source']);
-        if ($source && $source->visible && !$source->available) {
-            // What is still closed cannot be finished. A section hidden by a teacher blocks nobody.
+        if ($source && !$source->available) {
+            // What is still closed cannot be finished.
             return false;
         }
         if ($rule['type'] === self::MASTERY) {

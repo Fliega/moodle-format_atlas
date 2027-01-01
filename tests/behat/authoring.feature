@@ -30,7 +30,7 @@ Feature: Setting up an atlas course
     And I turn editing mode on
     When I click on "Set up the course" "button" in the ".atlas-dock" "css_element"
     And I click on "Continue" "button" in the ".modal" "css_element"
-    And I set the field "Outline" to multiline:
+    And I set the field "atlas-outline" to multiline:
       """
       Week 1: Cells and tissue
       - Read chapter one

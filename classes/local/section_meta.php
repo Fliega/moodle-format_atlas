@@ -224,10 +224,11 @@ final class section_meta {
      * @param int $courseid Course id.
      * @param int $from Section.
      * @param int $to New section.
+     * @param string[]|null $names Details to copy, null for all.
      */
-    public static function copy(int $courseid, int $from, int $to): void {
+    public static function copy(int $courseid, int $from, int $to, ?array $names = null): void {
         $meta = self::get($from);
-        $names = [
+        $names ??= [
             'archetype_role', 'estimated_minutes', 'cognitive_load', 'credit_value', 'credit_framework', 'outcomes',
             'signoff_required',
             'cover', 'labs', 'skills',

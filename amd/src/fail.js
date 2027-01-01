@@ -27,10 +27,11 @@ import Notification from 'core/notification';
 import {getStrings} from 'core/str';
 
 // Read when the page opens, because without a network there is no way to get them later.
-let texts = ['', ''];
+let texts = ['', '', ''];
 getStrings([
     {key: 'error_network', component: 'format_atlas'},
     {key: 'closebuttontitle', component: 'core'},
+    {key: 'error_session', component: 'format_atlas'},
 ]).then((strings) => {
     texts = strings;
     return strings;
@@ -42,12 +43,25 @@ getStrings([
 const clear = () => document.querySelector('.atlas-fail')?.remove();
 
 /**
- * Shows a message for a failed request. Answers of the server have a text of their own.
+ * What to tell a person about an error. Answers of the server have a text of their own, all others are technical.
+ *
+ * @param {Object} error Error.
+ * @returns {String}
+ */
+export const explain = (error) => {
+    if (error?.errorcode === 'error_session') {
+        return texts[2];
+    }
+    return error?.errorcode ? error.message : texts[0];
+};
+
+/**
+ * Shows a message for a failed request.
  *
  * @param {Object} error Error.
  */
 export const fail = (error) => {
-    if (error?.errorcode || !texts[0]) {
+    if ((error?.errorcode && error.errorcode !== 'error_session') || !texts[0]) {
         Notification.exception(error);
         return;
     }
@@ -59,7 +73,7 @@ export const fail = (error) => {
     box.className = 'format-atlas-root atlas-fail';
     box.setAttribute('role', 'alert');
     const text = document.createElement('span');
-    text.textContent = texts[0];
+    text.textContent = explain(error);
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'btn btn-link btn-sm p-0';

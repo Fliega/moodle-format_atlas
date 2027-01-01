@@ -211,6 +211,11 @@ final class preflight {
     private static function rules(\format_atlas $format, array $map, \course_modinfo $modinfo): array {
         $places = [];
         foreach (graph::edges((int) $format->get_courseid()) as $edge) {
+            $source = $modinfo->get_section_info_by_id($edge['source']);
+            if ($source && !$source->visible) {
+                // A hidden section blocks nobody.
+                continue;
+            }
             $cmids = $map['sections'][$edge['source']]['cmids'] ?? [];
             $visible = array_filter($cmids, fn(int $id): bool => (bool) $modinfo->get_cm($id)->visible);
             $isstuck = match ($edge['type']) {
@@ -230,19 +235,27 @@ final class preflight {
      * Texts of the course that the accessibility checks look at.
      *
      * @param \course_modinfo $modinfo Course.
-     * @return string[] HTML by name.
+     * @return array Pairs of name and HTML. Two pages may have the same name.
      */
     private static function texts(\course_modinfo $modinfo): array {
         global $DB;
         $texts = [];
-        foreach ($modinfo->get_instances_of('page') as $cm) {
-            $texts[$cm->get_formatted_name(['escape' => false])] = '';
-        }
         $pages = $DB->get_records('page', ['course' => $modinfo->get_course_id()], 'id', 'id, name, content');
         foreach ($pages as $page) {
-            $texts[text::plain((string) $page->name, 200)] = (string) $page->content;
+            $texts[] = [text::plain((string) $page->name, 200), (string) $page->content];
         }
         return $texts;
+    }
+
+    /**
+     * Names of the texts that fulfil a condition.
+     *
+     * @param array $texts Pairs of name and HTML.
+     * @param callable $condition Gets the HTML.
+     * @return string[]
+     */
+    private static function names(array $texts, callable $condition): array {
+        return array_column(array_filter($texts, fn(array $one): bool => $condition($one[1])), 0);
     }
 
     /**
@@ -255,12 +268,12 @@ final class preflight {
     private static function pictures(\format_atlas $format, \course_modinfo $modinfo): array {
         $texts = self::texts($modinfo);
         foreach ($modinfo->get_section_info_all() as $section) {
-            $texts[$format->get_plain_section_name($section)] = (string) $section->summary;
+            $texts[] = [$format->get_plain_section_name($section), (string) $section->summary];
         }
-        $places = array_keys(array_filter($texts, function (string $html): bool {
+        $places = self::names($texts, function (string $html): bool {
             preg_match_all('~<img\b[^>]*>~i', $html, $images);
             return (bool) array_filter($images[0], fn(string $image): bool => !preg_match('~\salt\s*=~i', $image));
-        }));
+        });
         return self::result('pictures', 'warn', $places);
     }
 
@@ -271,7 +284,7 @@ final class preflight {
      * @return array
      */
     private static function headings(\course_modinfo $modinfo): array {
-        $places = array_keys(array_filter(self::texts($modinfo), function (string $html): bool {
+        $places = self::names(self::texts($modinfo), function (string $html): bool {
             preg_match_all('~<h([1-6])\b~i', $html, $levels);
             $before = 0;
             foreach (array_map('intval', $levels[1]) as $level) {
@@ -281,7 +294,7 @@ final class preflight {
                 $before = $level;
             }
             return false;
-        }));
+        });
         return self::result('headings', 'warn', $places);
     }
 }

@@ -23,9 +23,9 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-import {getString} from 'core/str';
+import {getString, getStrings} from 'core/str';
 import {add as addToast} from 'core/toast';
-import {fail} from 'format_atlas/fail';
+import {explain, fail} from 'format_atlas/fail';
 import Pending from 'core/pending';
 import Templates from 'core/templates';
 import {call} from 'format_atlas/repository';
@@ -65,6 +65,12 @@ export const initScreen = (courseid, sectionid) => {
     const error = screen.querySelector('[data-atlas="screen-error"]');
     let last = '';
     let running = false;
+    let offline = '';
+    // Read now, because without a network there is no way to get it later.
+    getStrings([{key: 'live_offline', component: 'format_atlas'}]).then(([text]) => {
+        offline = text;
+        return text;
+    }).catch(fail);
     const load = async() => {
         // A slow server must not collect requests.
         if (running || document.visibilityState !== 'visible') {
@@ -80,7 +86,7 @@ export const initScreen = (courseid, sectionid) => {
             }
             error.textContent = '';
         } catch (problem) {
-            error.textContent = await getString('live_offline', 'format_atlas');
+            error.textContent = problem.errorcode ? explain(problem) : offline;
         }
         running = false;
     };
@@ -104,6 +110,8 @@ export const initScreen = (courseid, sectionid) => {
     });
     countdown(body);
     window.setInterval(load, REFRESH);
+    // While the page is hidden nothing is sent, so that an ended session does not disturb a login in another tab.
+    document.addEventListener('visibilitychange', load);
 };
 
 /**

@@ -6,7 +6,7 @@
 </p>
 
 A lecturer wants to see the workload of week 4, a learner wants the next thing to do, and a third person thinks in dates.
-Atlas is a course format for Moodle 4.5 to 5.3 that shows them the same course in six ways. Underneath are ordinary
+Atlas is a course format for Moodle 5.0 to 5.3 that shows them the same course in six ways. Underneath are ordinary
 sections and activities, so gradebook, reports and backups work as before.
 
 <table>
@@ -84,16 +84,17 @@ plugins*. In the course settings choose *Atlas format* and switch on activity co
 
 <br>
 
-| What | How much (version 1.0.1; the rows marked * are from 1.0.0) |
+| What | How much (version 1.1.0; the rows marked * are from 1.0.0 and 1.0.1) |
 |---|---|
-| Unit tests | 95 tests with 611 checks, Moodle 4.5 and 5.3, each on PostgreSQL, MariaDB and MySQL 8.4 |
-| Browser tests | 18 scenarios with 269 steps, Moodle 4.5 and 5.3, Chrome and Firefox, with accessibility checks (axe) |
-| Appearance | 390 to 1920 pixels wide, light and dark, and mirrored for right-to-left languages |
+| Unit tests | 114 tests with 688 checks, Moodle 5.3 on PostgreSQL and MariaDB; on MySQL 8.4 with version 1.0.1 |
+| Browser tests | 22 scenarios with 328 steps in Chrome, Moodle 5.3, with accessibility checks (axe); in Firefox with version 1.0.1 |
+| JavaScript tests | 32 tests in Node.js 22, among them a silent server and an ended login |
+| Appearance * | 390 to 1920 pixels wide, light and dark, and mirrored for right-to-left languages |
 | Realistic course * | 300 learners in 3 groups, 12 sections, 12 rules, about 1,200 quiz attempts, 4,700 audit log entries |
 | Server time * | 0.1 to 0.2 seconds for the course page and the insights with 300 learners, Moodle 5.3 on PostgreSQL |
 | Backup and restore * | complete with 300 learners in 87 seconds; without user data 2 seconds and nothing personal in the copy |
-| Access | teacher, tutor with and without a group, learner and outsider on all teacher pages |
-| Failures | no network, a server that answers 503 or not at all, an ended session, a changed entry in the audit log |
+| Access * | teacher, tutor with and without a group, learner and outsider on all teacher pages |
+| Failures * | no network, a server that answers 503 or not at all, an ended session, a changed entry in the audit log |
 | Help from AI * | one local model (qwen2.5:7b through Ollama), Moodle 4.5 and 5.3 |
 | Moodle App * | cards, locked sections, completion and review questions in the web build of the app |
 

@@ -30,7 +30,7 @@ import Modal from 'core/modal';
 import ModalEvents from 'core/modal_events';
 import ModalForm from 'core_form/modalform';
 import Notification from 'core/notification';
-import {fail} from 'format_atlas/fail';
+import {explain, fail} from 'format_atlas/fail';
 import Pending from 'core/pending';
 import Templates from 'core/templates';
 import {consent} from 'format_atlas/ai';
@@ -40,6 +40,7 @@ const text = (key, param) => getString(key, 'format_atlas', param);
 let course = 0;
 let chosen = null;
 let waiting = null;
+const busy = new Set();
 
 /**
  * Reads the workload again and shows it, also in the controls of the sections.
@@ -77,6 +78,25 @@ const refreshPacing = async() => {
 const schedulePacing = () => {
     window.clearTimeout(waiting);
     waiting = window.setTimeout(refreshPacing, 600);
+};
+
+/**
+ * Runs an action of a button. A second click while its window is on the way does nothing.
+ *
+ * @param {String} name Name of the action.
+ * @param {Function} action Work.
+ */
+const once = async(name, action) => {
+    if (busy.has(name)) {
+        return;
+    }
+    busy.add(name);
+    try {
+        await action();
+    } catch (error) {
+        fail(error);
+    }
+    busy.delete(name);
 };
 
 /**
@@ -161,6 +181,9 @@ const showStep = async(root, step) => {
  */
 const nextStep = async(root) => {
     const form = root.querySelector('[data-atlas="wizard"]');
+    if (!form) {
+        return;
+    }
     const step = parseInt(form.dataset.step, 10);
     const value = (name) => form.querySelector(`[name="${name}"]:checked`)?.value ?? '';
     const isOutline = value('source') === 'outline';
@@ -198,7 +221,7 @@ const nextStep = async(root) => {
         }
     } catch (error) {
         button.disabled = false;
-        form.querySelector('[data-atlas="wizard-error"]').textContent = error.message ?? '';
+        form.querySelector('[data-atlas="wizard-error"]').textContent = explain(error);
     }
     pending.resolve();
 };
@@ -325,7 +348,6 @@ export const init = (courseid) => {
         kickstart,
         beautify,
         pro: togglePro,
-        unrule: removeRule,
         section: (button) => openForm('section_form', 'sectiondetails', id(button), button, saved),
         minutes: (button) => openForm('minutes_form', 'tool_minutes', id(button), button, saved),
         recipe: (button) => openForm('recipe_form', 'recipe', id(button), button, saved),
@@ -339,7 +361,13 @@ export const init = (courseid) => {
         const node = event.target.closest('[data-atlas="rulemap"] .atlas-node');
         const cover = event.target.closest('[data-atlas-cover]');
         if (button) {
-            actions[button.dataset.atlasDock](button);
+            const name = button.dataset.atlasDock;
+            if (name === 'unrule') {
+                // The question before the removal covers the page, and its promise stays open when it is closed by a key.
+                removeRule(button);
+            } else {
+                once(name, () => actions[name](button));
+            }
         } else if (node) {
             event.preventDefault();
             chooseNode(node);
@@ -359,6 +387,6 @@ export const init = (courseid) => {
     });
     const wanted = new URL(window.location.href).searchParams.get('atlastool');
     if (wanted === 'kickstart' || wanted === 'beautify') {
-        actions[wanted]();
+        once(wanted, () => actions[wanted]());
     }
 };

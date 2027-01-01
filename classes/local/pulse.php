@@ -45,19 +45,32 @@ final class pulse {
      * @param int $cmid Course module id, 0 for the section.
      * @param int $userid Person.
      * @param string $signal Signal.
+     * @param bool|null $wanted Whether the signal should be there afterwards, null for the other state than now.
      * @return string Signal that is stored now.
      */
-    public static function set(int $courseid, int $sectionid, int $cmid, int $userid, string $signal): string {
+    public static function set(
+        int $courseid,
+        int $sectionid,
+        int $cmid,
+        int $userid,
+        string $signal,
+        ?bool $wanted = null
+    ): string {
         global $DB;
         if (!in_array($signal, self::SIGNALS, true)) {
             throw new \invalid_parameter_exception('Unknown signal');
         }
         $before = self::chosen($sectionid, $cmid, $userid);
+        $wanted ??= $before !== $signal;
+        if ($wanted === ($before === $signal)) {
+            // Sent twice, or from a page that is no longer up to date.
+            return $before;
+        }
         [$insql, $params] = $DB->get_in_or_equal(self::SIGNALS, SQL_PARAMS_NAMED);
         $params += ['sectionid' => $sectionid, 'cmid' => $cmid, 'userid' => $userid];
         $where = "sectionid = :sectionid AND cmid = :cmid AND userid = :userid AND signal_type {$insql}";
         $DB->delete_records_select(self::TABLE, $where, $params);
-        if ($before === $signal) {
+        if (!$wanted) {
             return '';
         }
         $DB->insert_record(self::TABLE, (object) [

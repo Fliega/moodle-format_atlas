@@ -76,7 +76,7 @@ final class teams {
                   FROM {groups_members} gm
                   JOIN {groups} g ON g.id = gm.groupid
                   JOIN ({$enrolled}) e ON e.id = gm.userid
-                 WHERE g.courseid = :courseid AND g.visibility = :visible";
+                 WHERE g.courseid = :courseid AND g.visibility = :visible AND g.participation = 1";
         $members = [];
         foreach ($DB->get_records_sql($sql, $params + ['courseid' => $courseid, 'visible' => GROUPS_VISIBILITY_ALL]) as $row) {
             $members[(int) $row->groupid][] = $done[$row->userid] ?? 0;

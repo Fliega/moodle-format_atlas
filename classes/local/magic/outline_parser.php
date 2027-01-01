@@ -259,7 +259,8 @@ final class outline_parser {
                 $lines[] = 'Outcomes: ' . $outcome;
             }
             foreach ($section['activities'] ?? [] as $activity) {
-                $lines[] = '- ' . $activity['name'] . (empty($activity['minutes']) ? '' : " - {$activity['minutes']} min");
+                $link = empty($activity['url']) ? '' : ' ' . $activity['url'];
+                $lines[] = '- ' . $activity['name'] . $link . (empty($activity['minutes']) ? '' : " - {$activity['minutes']} min");
             }
             $lines[] = '';
         }

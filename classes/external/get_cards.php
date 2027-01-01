@@ -23,6 +23,7 @@ use core_external\external_single_structure;
 use core_external\external_value;
 use format_atlas\local\features;
 use format_atlas\local\refresh;
+use format_atlas\local\text;
 
 /**
  * Questions for a brain refresh.
@@ -66,8 +67,8 @@ final class get_cards extends base {
             $section = $modinfo->get_section_info_by_id((int) $card->sectionid);
             $cards[] = [
                 'id' => (int) $card->id,
-                'question' => shorten_text($card->questionsummary, 900),
-                'answer' => shorten_text($card->rightanswer, 900),
+                'question' => text::shorten($card->questionsummary, 900),
+                'answer' => text::shorten($card->rightanswer, 900),
                 'section' => $section ? $format->get_plain_section_name($section) : '',
             ];
         }

@@ -329,7 +329,11 @@ final class blueprint {
             section_meta::save_cm(
                 $childid,
                 $newid,
-                ['estimated_minutes' => $meta['ownminutes'], 'is_mandatory' => $meta['mandatory']]
+                [
+                    // An estimate is made anew in the other course, only minutes set by hand travel.
+                    'estimated_minutes' => $meta['ownminutes'] ? $meta['minutes'] : null,
+                    'is_mandatory' => $meta['mandatory'],
+                ]
             );
         }
     }
