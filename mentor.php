@@ -25,13 +25,11 @@
 
 use format_atlas\local\governance\mentor;
 
-require(__DIR__ . '/../../../config.php');
+require_once(__DIR__ . '/../../../config.php');
 
 require_login(null, false);
 $userid = optional_param('userid', 0, PARAM_INT);
-if ($userid && !mentor::can_view($userid)) {
-    throw new required_capability_exception(context_system::instance(), mentor::CAPABILITY, 'nopermissions', '');
-}
+mentor::require_page($userid);
 $title = get_string('mentorportal', 'format_atlas');
 $PAGE->set_url(new moodle_url('/course/format/atlas/mentor.php', $userid ? ['userid' => $userid] : []));
 $PAGE->set_context(context_system::instance());

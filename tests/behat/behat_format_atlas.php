@@ -103,4 +103,24 @@ class behat_format_atlas extends behat_base {
             throw new ExpectationException("The key {$key} caused: {$message}", $this->getSession());
         }
     }
+
+    /**
+     * Checks that the list of learners in care is closed for the person who is logged in.
+     *
+     * The page is asked for in the background, because an error page ends a scenario.
+     *
+     * @Then /^the list of learners in my care is refused$/
+     */
+    public function the_list_of_learners_is_refused(): void {
+        $url = json_encode((new moodle_url('/course/format/atlas/mentor.php'))->out(false));
+        $page = (string) $this->evaluate_script("(() => {
+            const request = new XMLHttpRequest();
+            request.open('GET', {$url}, false);
+            request.send();
+            return request.responseText;
+        })()");
+        if (!str_contains($page, 'do not currently have permissions')) {
+            throw new ExpectationException('The list of learners is open.', $this->getSession());
+        }
+    }
 }

@@ -75,4 +75,25 @@ final class mentor {
     public static function supervises_anyone(int $mentorid): bool {
         return (bool) self::supervised($mentorid);
     }
+
+    /**
+     * Refuses the page to everybody who has no use for it.
+     *
+     * Without a learner it is the list of people in somebody's care. It opens for those who look after at least one person, and
+     * for managers, whose right counts for everybody. An empty list would look like a fault to all others.
+     *
+     * @param int $userid Learner, 0 for the list.
+     * @return void
+     * @throws \required_capability_exception
+     */
+    public static function require_page(int $userid): void {
+        global $USER;
+        $system = \context_system::instance();
+        $allowed = $userid
+            ? self::can_view($userid)
+            : has_capability(self::CAPABILITY, $system) || self::supervises_anyone((int) $USER->id);
+        if (!$allowed) {
+            throw new \required_capability_exception($system, self::CAPABILITY, 'nopermissions', '');
+        }
+    }
 }

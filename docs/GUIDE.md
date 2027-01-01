@@ -83,7 +83,8 @@ sealed together with the one before, so later changes are noticed. Somebody with
 the site could write a new log. Keep the last seal in another place if you need to rule that out.
 
 **Learners in my care.** Give somebody a role with `format/atlas:viewmentorportal` in the context of a user, as with other parent
-roles in Moodle. That person sees progress and dates, but no answers, messages or grades.
+roles in Moodle. That person sees progress and dates, but no answers, messages or grades. The page is
+closed for everybody who looks after nobody, except for managers.
 
 ## Administrators
 

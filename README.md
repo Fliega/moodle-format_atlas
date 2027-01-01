@@ -80,14 +80,14 @@ plugins*. In the course settings choose *Atlas format* and switch on activity co
 ## Quality
 
 <details>
-<summary>95 unit tests on three databases, and a course with 300 learners. Not tried with many people at the same time, or on iPhones.</summary>
+<summary>116 unit tests on two databases, and a course with 300 learners. Not tried with many people at the same time, or on iPhones.</summary>
 
 <br>
 
-| What | How much (version 1.1.0; the rows marked * are from 1.0.0 and 1.0.1) |
+| What | How much (version 1.1.1; the rows marked * are from 1.0.0 and 1.0.1) |
 |---|---|
-| Unit tests | 114 tests with 688 checks, Moodle 5.3 on PostgreSQL and MariaDB; on MySQL 8.4 with version 1.0.1 |
-| Browser tests | 22 scenarios with 328 steps in Chrome, Moodle 5.3, with accessibility checks (axe); in Firefox with version 1.0.1 |
+| Unit tests | 116 tests with 703 checks, Moodle 5.3 on PostgreSQL and MariaDB; on MySQL 8.4 with version 1.0.1 |
+| Browser tests | 27 scenarios with 371 steps in Chrome, Moodle 5.3, with accessibility checks (axe); in Firefox with version 1.0.1 |
 | JavaScript tests | 32 tests in Node.js 22, among them a silent server and an ended login |
 | Appearance * | 390 to 1920 pixels wide, light and dark, and mirrored for right-to-left languages |
 | Realistic course * | 300 learners in 3 groups, 12 sections, 12 rules, about 1,200 quiz attempts, 4,700 audit log entries |
