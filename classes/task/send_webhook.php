@@ -60,7 +60,11 @@ final class send_webhook extends \core\task\adhoc_task {
             // The curl class of Moodle refuses the addresses that the administrator has blocked.
             $curl = new \curl();
             $curl->setHeader($headers);
-            $curl->post($url, $body, ['CURLOPT_TIMEOUT' => 10, 'CURLOPT_CONNECTTIMEOUT' => 5, 'CURLOPT_FOLLOWLOCATION' => 0]);
+            $curl->post($url, $body, [
+                'CURLOPT_TIMEOUT' => 10, 'CURLOPT_CONNECTTIMEOUT' => 5, 'CURLOPT_FOLLOWLOCATION' => 0,
+                // Without these two, the class accepts any certificate.
+                'CURLOPT_SSL_VERIFYPEER' => 1, 'CURLOPT_SSL_VERIFYHOST' => 2,
+            ]);
             $code = (int) ($curl->get_info()['http_code'] ?? 0);
             if ($curl->get_errno() || $code < 200 || $code >= 300) {
                 // The address stays out of the log, since it often holds a key.

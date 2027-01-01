@@ -2,7 +2,7 @@
 
 ## Supported versions
 
-Security fixes are made for the latest release. Atlas supports Moodle 4.5 LTS and later; see the README for the tested
+Security fixes are made for the latest release. Atlas supports Moodle 5.0 and later; see the README for the tested
 versions.
 
 ## Reporting a vulnerability

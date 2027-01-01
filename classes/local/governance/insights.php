@@ -58,7 +58,9 @@ final class insights {
         $overdue = self::past_due($courseid, $cms);
         $facts = self::facts($courseid, $cms, $overdue);
         $visits = self::visits($courseid);
-        $grades = self::grades($courseid);
+        // Whoever must not see grades gets neither the average nor a risk that is made of it.
+        $seesgrades = has_capability('moodle/grade:viewall', \context_course::instance($courseid), $viewerid);
+        $grades = $seesgrades ? self::grades($courseid) : [];
         $learners = [];
         foreach ($ids as $id) {
             $done = $facts[$id]['done'] ?? [];

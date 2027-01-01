@@ -70,7 +70,7 @@ final class self_healer {
                 'total' => $totals['total'],
                 'percent' => (int) round(100 * $totals['dense'] / $totals['total']),
                 'threadid' => qa::best_resolved($course, $sectionid, $viewerid),
-                'cansplit' => count($map['sections'][$sectionid]['cmids']) >= 2,
+                'cansplit' => count(self::parts((int) $course->id, $sectionid)) >= 2,
             ];
         }
         usort($hints, fn(array $a, array $b): int => $b['percent'] <=> $a['percent']);
@@ -89,10 +89,9 @@ final class self_healer {
         require_once($CFG->dirroot . '/course/lib.php');
         $courseid = (int) $course->id;
         locks::require_section_change($courseid, $sectionid);
-        $map = course_map::get($courseid);
-        $cmids = $map['sections'][$sectionid]['cmids'] ?? [];
-        $moved = array_slice($cmids, self::middle(array_map(fn(int $id): int => $map['cms'][$id]['minutes'], $cmids)));
-        if (!$moved || count($cmids) < 2) {
+        $parts = self::parts($courseid, $sectionid);
+        $moved = array_slice(array_keys($parts), self::middle($parts));
+        if (!$moved) {
             throw new \moodle_exception('error_split', 'format_atlas');
         }
         $format = \core_courseformat\base::instance($course);
@@ -109,11 +108,32 @@ final class self_healer {
         foreach ($moved as $cmid) {
             core_actions::move_to_end($courseid, $cmid, (int) $created->id);
         }
-        $meta = section_meta::get($sectionid);
-        section_meta::save($courseid, (int) $created->id, ['archetype_role' => $meta->archetype_role, 'cover' => $meta->cover]);
+        section_meta::copy($courseid, $sectionid, (int) $created->id, ['archetype_role', 'cover']);
         \format_atlas\local\graph::continue_after($courseid, $sectionid, (int) $created->id);
         pulse::forget($courseid, $sectionid);
         return (int) $created->id;
+    }
+
+    /**
+     * What a section consists of. A subsection is one part, since its activities belong together.
+     *
+     * @param int $courseid Course id.
+     * @param int $sectionid Section id.
+     * @return int[] Minutes by course module id, in the order of the page.
+     */
+    private static function parts(int $courseid, int $sectionid): array {
+        $map = course_map::get($courseid);
+        $modinfo = get_fast_modinfo($courseid);
+        $minutes = fn(array $cmids): int => array_sum(array_map(fn($id): int => $map['cms'][$id]['minutes'] ?? 0, $cmids));
+        $section = $modinfo->get_section_info_by_id($sectionid);
+        $parts = [];
+        foreach ($section ? $modinfo->sections[$section->section] ?? [] : [] as $cmid) {
+            $cm = $modinfo->get_cm($cmid);
+            $inner = $cm->modname === 'subsection'
+                ? $modinfo->get_section_info_by_id((int) ($cm->customdata['sectionid'] ?? 0)) : null;
+            $parts[(int) $cmid] = $minutes($inner ? $modinfo->sections[$inner->section] ?? [] : [$cmid]);
+        }
+        return $parts;
     }
 
     /**

@@ -6,7 +6,7 @@ Copy this file, fill in the line above and tick the boxes in the copy. The numbe
 
 ## Setup
 
-- Moodle 4.5 to 5.3 with developer debugging, PHP 8.1 or later, PostgreSQL, MariaDB or MySQL
+- Moodle 5.0 to 5.3 with developer debugging, PHP 8.2 or later, PostgreSQL, MariaDB or MySQL
 - The plugin in `course/format/atlas` (`public/course/format/atlas` from Moodle 5.1 on)
 - Completion tracking and messaging switched on for the site
 - Cron, or the tasks by hand: `php admin/cli/cron.php`
@@ -42,6 +42,7 @@ To start again, delete the course and the users whose names start with `at_`.
 | Unit tests | `vendor/bin/phpunit --testsuite format_atlas_testsuite` | no failure |
 | One test | `vendor/bin/phpunit --filter test_same_topic` | no failure |
 | Browser | `php admin/tool/behat/cli/run.php --tags=@format_atlas` after `init.php --axe` | all scenarios pass |
+| Scripts in the browser | `node --test 'tests/js/*.test.mjs'` in the folder of the plugin, Node 22.15 or newer | no failure |
 | Code style | `moodle-plugin-ci phpcs --max-warnings 0` | no output |
 | JavaScript, styles | `moodle-plugin-ci grunt --max-lint-warnings 0` | `amd/build` unchanged |
 
@@ -77,6 +78,12 @@ About 15 minutes.
 - [ ] TP-35 A course without completion tracking has no banner above the cards, and *Focus* opens the first activity. In a
   course without activities, *Focus* says "There is no activity to open here yet". Case of version 1.0.1. *Automatic: learner.feature*
 
+- [ ] TP-36 Mark an activity as done in *Focus* and open *Questions and more* within three seconds. Write a question slowly: the
+  countdown has stopped, and the panel and the text stay. The same after changing to *Timeline*. *Automatic: learner.test.mjs*
+- [ ] TP-37 Vote for a question in two tabs, one after the other: there is one vote, not none. *Automatic: external_test.php*
+- [ ] TP-38 A group with *Participation* switched off: its name appears neither among the teams nor in *Insights*.
+  *Automatic: course_life_test.php*
+
 ## Teachers
 
 - [ ] TP-20 New course, *Set up the course*, paste an outline of 14 weeks. The preview and the result are the same.
@@ -94,6 +101,14 @@ About 15 minutes.
 - [ ] TP-32 *Next term*: dates move by the same number of days. Without the second tick no work of learners is removed.
 - [ ] TP-33 *See as* for all three invented learners. Nothing is saved.
 
+- [ ] TP-39 "Classification" opens at 80 % mastery of "Probability". Hide "Probability": "Classification" is open for everybody.
+  Show it again: closed for those below 80 %. *Automatic: course_life_test.php*
+- [ ] TP-47 Put three pages into a subsection and split the section around it: the subsection moves or stays as a whole.
+  *Automatic: course_life_test.php*
+- [ ] TP-48 Two pages called "Notes", only the first with a picture without description: the *Readiness check* names "Notes".
+  *Automatic: governance_test.php*
+- [ ] TP-49 Double click on *Set up the course*, on *Fill in the details* and on *Minutes*: one window each. *Automatic: teacher.test.mjs*
+
 ## Managers and others
 
 - [ ] TP-40 Link a course to a master course, change a text there and run cron: the text has changed in the linked course and cannot be edited there.
@@ -105,6 +120,11 @@ About 15 minutes.
 - [ ] TP-44 A parent with a role for one learner sees that person only, without grades and answers.
 - [ ] TP-45 Sign-off: a learner confirms a section; the entry is in the audit log.
 
+- [ ] TP-55 A section with sign-off is confirmed by `at_s3`. Move the course to the next term with removal of all work: `at_s3`
+  has to confirm again, and the old entry is still in the audit log. *Automatic: governance_test.php*
+- [ ] TP-56 Set 47 minutes for a page of the master course and run cron: the page in the linked course has 47 minutes too, a page
+  with an estimate keeps its own. *Automatic: governance_test.php*
+
 ## Refused access
 
 - [ ] TP-50 `at_tutor` sees only "Lab group B & C" in insights, questions and names. `at_nogroup` sees nobody.
@@ -112,6 +132,11 @@ About 15 minutes.
 - [ ] TP-52 `at_outsider` opens any page of the course: refused.
 - [ ] TP-53 The address of another course or section in a request gives an error and no data.
 - [ ] TP-54 A quiz that does not show right answers gives no review questions. A hidden grade does not appear anywhere.
+
+- [ ] TP-57 A teacher role without *View all grades* opens *Insights*: progress is shown, the average grade is empty.
+  *Automatic: governance_test.php*
+- [ ] TP-58 A section "Secret" only for the group "Lab group A", hidden from others: `at_s3` outside of the group finds the name in
+  none of the six views, the search, the calendar, the record and the app. *Automatic: external_test.php*
 
 ## Failures
 
@@ -121,6 +146,15 @@ About 15 minutes.
 - [ ] TP-66 Delete an own question on a phone: the window that asks lies above the panel.
 - [ ] TP-67 Open a page with several completion conditions for the first time: the audit log has *Completed* once and no *Completion removed*.
 - [ ] TP-68 Records of people with Arabic, Chinese and Cyrillic names: the PDF shows every letter.
+- [ ] TP-59 Write a question, log out in another tab, press *Send*: the message says that the login has ended, and the text stays.
+  Log in again in the other tab as the same person, press *Send* again: it is stored once. Log in as somebody else instead:
+  nothing is sent. *Automatic: social.feature, repository.test.mjs*
+- [ ] TP-69 Open *Next term*, *Master course* and the live page, log out in another tab and submit the form: after the login the
+  same page opens again, and nothing was changed. *Automatic: governance.feature*
+- [ ] TP-72 Open the live page for the room, switch the network off for a minute and on again: "No connection" appears, and the
+  figures go on by themselves. *Automatic: teacher.test.mjs*
+- [ ] TP-73 Messages to an https address with a certificate signed by itself: nothing is sent, the task fails. After the
+  certificate is added to `curl.cainfo`, the message arrives. *Automatic: send_webhook_test.php*
 - [ ] TP-63 Switch the course to *Custom sections* and back. Rules, details and questions are still there.
 - [ ] TP-64 Back up the course with users, restore it, compare rules, details, questions and progress. The same without users: no personal data.
 - [ ] TP-65 Privacy export and deletion for `at_s3`.

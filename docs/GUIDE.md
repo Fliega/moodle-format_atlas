@@ -97,7 +97,9 @@ provider the buttons do not appear, and everything else works as described.
 
 **Messages to other systems.** One line for each address, for example `slack|https://hooks.example.com/...`. Only https is
 accepted, and addresses blocked in Moodle are blocked here as well. Names are left out unless you allow them. Messages of the
-type `generic` carry the header `X-Atlas-Signature` with an HMAC-SHA256 of the body.
+type `generic` carry the header `X-Atlas-Signature` with an HMAC-SHA256 of the body. The certificate of the
+receiver is checked. If it comes from an authority of your own institution, name the file with this authority in `curl.cainfo`
+of `php.ini`, for the web server and for cron.
 
 **Moodle App.** Cards, focus, skill map and brain refresh work in the app. Answers given without a network are sent later. The
 other pages open in the browser.

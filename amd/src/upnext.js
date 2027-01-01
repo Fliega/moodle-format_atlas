@@ -29,13 +29,16 @@ import {isStill} from 'format_atlas/comfort';
 const SECONDS = 5;
 const STAY = 'format_atlas_stay';
 let timer = null;
+let restore = null;
 
 /**
- * Stops the countdown.
+ * Stops the countdown and shows the box as it was.
  */
-const stop = () => {
+export const cancel = () => {
     window.clearInterval(timer);
     timer = null;
+    restore?.();
+    restore = null;
 };
 
 /**
@@ -58,16 +61,22 @@ const wantsToStay = () => {
  * @param {Function} go Opens the next activity.
  */
 export const start = (box, go) => {
-    if (!box || timer || wantsToStay() || isStill()) {
+    if (!box || wantsToStay() || isStill()) {
         return;
     }
+    cancel();
     const label = box.querySelector('[data-atlas="upnext-label"]');
     const stay = box.querySelector('[data-atlas-action="upnext-stay"]');
     const before = label.textContent;
     let left = SECONDS;
     const tick = () => {
+        // The learner has gone on to something else, or works in a window above the page.
+        if (!box.isConnected || document.querySelector('.atlas-overlay, .modal.show')) {
+            cancel();
+            return;
+        }
         if (left <= 0) {
-            stop();
+            cancel();
             go();
             return;
         }
@@ -81,16 +90,18 @@ export const start = (box, go) => {
     };
     label.setAttribute('role', 'status');
     stay.hidden = false;
-    stay.addEventListener('click', () => {
-        stop();
+    restore = () => {
         stay.hidden = true;
         label.textContent = before;
+    };
+    stay.onclick = () => {
+        cancel();
         try {
             window.sessionStorage.setItem(STAY, '1');
         } catch (error) {
             // Without storage the countdown starts again next time.
         }
-    }, {once: true});
+    };
     timer = window.setInterval(tick, 1000);
     tick();
 };

@@ -38,6 +38,9 @@ final class qa {
     /** @var int Longest text. */
     public const MAX_BODY = 4000;
 
+    /** @var int Seconds in which the same question of a person counts as sent twice. */
+    private const TWIN = 600;
+
     /** @var int Questions shown per section. */
     private const SHOWN = 50;
 
@@ -57,6 +60,11 @@ final class qa {
         if ($title === '') {
             throw new \moodle_exception('error_question', 'format_atlas');
         }
+        $body = text::plain($body, self::MAX_BODY);
+        $twin = self::sent_before((int) $section->id, $userid, $title, $body);
+        if ($twin) {
+            return $twin;
+        }
         $select = 'courseid = :courseid AND userid = :userid AND timecreated > :since';
         $params = ['courseid' => $course->id, 'userid' => $userid, 'since' => time() - DAYSECS];
         if ($DB->count_records_select(self::TABLE, $select, $params) >= self::PER_DAY) {
@@ -65,7 +73,7 @@ final class qa {
         $groupid = people::filing_group($course, $userid);
         $thread = (object) [
             'courseid' => $course->id, 'sectionid' => $section->id, 'userid' => $userid, 'groupid' => $groupid,
-            'assigned_taid' => self::assistant($course, $userid), 'title' => $title, 'body' => text::plain($body, self::MAX_BODY),
+            'assigned_taid' => self::assistant($course, $userid), 'title' => $title, 'body' => $body,
             'timecreated' => time(), 'timemodified' => time(),
         ];
         $thread->id = $DB->insert_record(self::TABLE, $thread);
@@ -74,6 +82,27 @@ final class qa {
         }
         webhooks::send($course, 'question.asked', ['question' => $title], $userid);
         return (int) $thread->id;
+    }
+
+    /**
+     * The same question, sent a moment ago. It arrives twice when the answer of the server was lost on the way.
+     *
+     * @param int $sectionid Section id.
+     * @param int $userid Person who asks.
+     * @param string $title Question.
+     * @param string $body Details.
+     * @return int Id, 0 without one.
+     */
+    private static function sent_before(int $sectionid, int $userid, string $title, string $body): int {
+        global $DB;
+        $select = 'sectionid = :sectionid AND userid = :userid AND title = :title AND timecreated > :since';
+        $params = ['sectionid' => $sectionid, 'userid' => $userid, 'title' => $title, 'since' => time() - self::TWIN];
+        foreach ($DB->get_records_select(self::TABLE, $select, $params, 'id', 'id, title, body') as $row) {
+            if ($row->title === $title && (string) $row->body === $body) {
+                return (int) $row->id;
+            }
+        }
+        return 0;
     }
 
     /**
@@ -191,17 +220,20 @@ final class qa {
      *
      * @param stdClass $thread Question.
      * @param int $userid Person.
+     * @param bool|null $wanted Whether the vote should exist afterwards, null for the other state than now.
      * @return int Votes.
      */
-    public static function vote(stdClass $thread, int $userid): int {
+    public static function vote(stdClass $thread, int $userid, ?bool $wanted = null): int {
         global $DB;
         if ((int) $thread->userid === $userid) {
             throw new \moodle_exception('error_ownvote', 'format_atlas');
         }
         $key = ['threadid' => $thread->id, 'userid' => $userid];
-        if ($DB->record_exists('format_atlas_qa_votes', $key)) {
+        $exists = $DB->record_exists('format_atlas_qa_votes', $key);
+        $wanted ??= !$exists;
+        if (!$wanted) {
             $DB->delete_records('format_atlas_qa_votes', $key);
-        } else {
+        } else if (!$exists) {
             try {
                 $DB->insert_record('format_atlas_qa_votes', (object) ($key + ['timecreated' => time()]));
             } catch (\dml_write_exception $e) {

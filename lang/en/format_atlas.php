@@ -235,6 +235,7 @@ $string['error_ownvote'] = 'You cannot vote for your own question.';
 $string['error_percent'] = 'Enter a number from 1 to 100.';
 $string['error_question'] = 'Write a question first.';
 $string['error_rulecm'] = 'Choose an activity of the earlier section.';
+$string['error_session'] = 'Your login has ended, and nothing was saved. Log in again in another tab, then come back and try once more.';
 $string['error_signoffearly'] = 'Finish all activities of the section first.';
 $string['error_split'] = 'This section has too few activities to split.';
 $string['error_toomany'] = 'You have asked many questions today. Try again tomorrow.';

@@ -268,6 +268,79 @@ final class external_test extends \advanced_testcase {
     }
 
     /**
+     * Names of sections and activities that Moodle hides from a person appear in no view, search, app page, calendar or record.
+     */
+    public function test_names_of_hidden_things(): void {
+        set_config('enableavailability', 1);
+        $courseid = (int) $this->course->id;
+        $group = $this->getDataGenerator()->create_group(['courseid' => $courseid]);
+        $member = $this->getDataGenerator()->create_and_enrol($this->course, 'student');
+        groups_add_member($group->id, $member->id);
+        $only = json_encode(['op' => '&', 'showc' => [false], 'c' => [['type' => 'group', 'id' => (int) $group->id]]]);
+        $actions = \core_courseformat\formatactions::section($this->course);
+        $actions->update(get_fast_modinfo($courseid)->get_section_info(2), ['name' => 'Secret section', 'availability' => $only]);
+        $due = time() + DAYSECS;
+        foreach ([[1, 'Secret task', $only, 1], [1, 'Secret draft', null, 0], [2, 'Secret inner', null, 1]] as $row) {
+            [$section, $name, $availability, $visible] = $row;
+            $this->getDataGenerator()->create_module('assign', [
+                'course' => $courseid, 'section' => $section, 'name' => $name, 'availability' => $availability,
+                'visible' => $visible, 'duedate' => $due, 'completion' => COMPLETION_TRACKING_MANUAL,
+            ]);
+        }
+        $seen = function (\stdClass $user): string {
+            \format_atlas_generator::forget();
+            $format = \core_courseformat\base::instance($this->course->id);
+            $all = '';
+            foreach (['bento', 'focus', 'skilltree', 'syllabus', 'timeline', 'concepts'] as $lens) {
+                $all .= $this->call($user, 'get_lens', [$lens])['html'];
+            }
+            $all .= json_encode($this->call($user, 'get_palette')) . $this->call($user, 'get_drawer', [$this->section])['html'];
+            $all .= json_encode(\format_atlas\output\mobile::mobile_course_view(['courseid' => $this->course->id]));
+            $all .= \format_atlas\local\feed::calendar($format, (int) $user->id);
+            $learner = \format_atlas\local\learner::for_user((int) $this->course->id, (int) $user->id);
+            return $all . json_encode(\format_atlas\local\governance\record::collect($format, $learner));
+        };
+        $outside = $seen($this->student);
+        $this->assertStringContainsString('Reading 1', $outside);
+        $this->assertStringNotContainsString('Secret', $outside);
+        $inside = $seen($member);
+        foreach (['Secret section', 'Secret task', 'Secret inner'] as $name) {
+            $this->assertStringContainsString($name, $inside);
+        }
+        $this->assertStringNotContainsString('Secret draft', $inside);
+    }
+
+    /**
+     * A request that arrives twice, because its answer was lost, does nothing a second time.
+     */
+    public function test_sent_twice(): void {
+        global $DB;
+        $this->redirectMessages();
+        $question = [$this->section, 'Is p<0.05 enough?', 'With n<30 people'];
+        $id = $this->call($this->student, 'ask_question', $question);
+        $this->assertSame($id, $this->call($this->student, 'ask_question', $question));
+        $this->assertNotSame($id, $this->call($this->student, 'ask_question', [$this->section, 'Is p<0.05 enough?', 'Else']));
+        $this->assertSame('Is p<0.05 enough?', $DB->get_field('format_atlas_qa_threads', 'title', ['id' => $id]));
+        // Later, the same words are a new question.
+        $DB->set_field('format_atlas_qa_threads', 'timecreated', time() - HOURSECS, ['id' => $id]);
+        $this->assertNotSame($id, $this->call($this->student, 'ask_question', $question));
+
+        $other = $this->getDataGenerator()->create_and_enrol($this->course, 'student');
+        $vote = fn(...$more): int => $this->call($other, 'vote_question', [$id, ...$more]);
+        $this->assertSame([1, 1, 0, 0], [$vote(true), $vote(true), $vote(false), $vote(false)]);
+        // Without the wanted state, as older pages send it, the vote changes each time.
+        $this->assertSame([1, 0], [$vote(), $vote()]);
+
+        $signal = fn(...$more): string => $this->call($this->student, 'set_signal', [$this->section, 0, ...$more]);
+        $this->assertSame(['dense', 'dense'], [$signal('dense', true), $signal('dense', true)]);
+        // A page that is out of date takes nothing back but what it shows.
+        $this->assertSame(['dense', 'clear'], [$signal('clear', false), $signal('clear', true)]);
+        $this->assertSame(['', ''], [$signal('clear', false), $signal('clear', false)]);
+        $this->assertSame(['clear', ''], [$signal('clear'), $signal('clear')]);
+        $this->assertSame(0, $DB->count_records('format_atlas_pulse_signals'));
+    }
+
+    /**
      * Rules of another course cannot be deleted.
      */
     public function test_rules_of_other_courses(): void {

@@ -158,7 +158,14 @@ final class rollover {
         if ($clear) {
             self::clear_own((int) $course->id);
         }
-        audit_log::add((int) $course->id, $userid, 'rollover', 0, ['days' => intdiv($shift, DAYSECS), 'cleared' => $clear]);
+        $details = ['days' => intdiv($shift, DAYSECS), 'cleared' => $clear];
+        if ($clear) {
+            // Written in any case, because confirmations of learners count only from here on.
+            audit_log::write((int) $course->id, $userid, 'rollover', 0, $details);
+            signoff::reset();
+        } else {
+            audit_log::add((int) $course->id, $userid, 'rollover', 0, $details);
+        }
         rebuild_course_cache((int) $course->id, true);
         return $report;
     }

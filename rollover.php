@@ -48,7 +48,7 @@ $data = [
 ];
 $html = '';
 if ($canreset) {
-    $form = new \format_atlas\form\rollover_form($PAGE->url, [
+    $form = new \format_atlas\form\rollover_form($PAGE->url->out(false), [
         'id' => $course->id, 'start' => max((int) $course->startdate + YEARSECS, usergetmidnight(time())),
     ]);
     if ($values = $form->get_data()) {

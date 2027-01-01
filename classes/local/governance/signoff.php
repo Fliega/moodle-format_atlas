@@ -32,7 +32,7 @@ final class signoff {
     private static array $times = [];
 
     /**
-     * When a person confirmed a section.
+     * When a person confirmed a section. What was confirmed before the work of the last term was removed counts no more.
      *
      * @param int $courseid Course id.
      * @param int $sectionid Section id.
@@ -43,9 +43,13 @@ final class signoff {
         global $DB;
         $key = "$courseid-$userid";
         if (!isset(self::$times[$key])) {
-            $rows = $DB->get_records(
+            $rows = $DB->get_records_select(
                 audit_log::TABLE,
-                ['courseid' => $courseid, 'userid' => $userid, 'event_key' => 'signoff'],
+                'courseid = :courseid AND userid = :userid AND event_key = :event AND id > :since',
+                [
+                    'courseid' => $courseid, 'userid' => $userid, 'event' => 'signoff',
+                    'since' => audit_log::last_clearing($courseid),
+                ],
                 'id',
                 'id, itemid, timecreated'
             );

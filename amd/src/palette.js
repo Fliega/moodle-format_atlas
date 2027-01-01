@@ -36,6 +36,7 @@ let opener = null;
 let shown = [];
 let listener = null;
 let current = 0;
+let opening = false;
 
 /**
  * How well a text fits what was typed: whole words first, then letters in the right order.
@@ -177,9 +178,10 @@ const onKey = (event, showLens) => {
  * @param {Function} showLens Shows a view.
  */
 export const open = async(courseid, showLens) => {
-    if (overlay) {
+    if (overlay || opening) {
         return;
     }
+    opening = true;
     const pending = new Pending('format_atlas/palette:open');
     opener = document.activeElement;
     try {
@@ -211,5 +213,6 @@ export const open = async(courseid, showLens) => {
     } catch (error) {
         fail(error);
     }
+    opening = false;
     pending.resolve();
 };

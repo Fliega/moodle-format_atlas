@@ -336,6 +336,24 @@ final class governance_test extends \advanced_testcase {
     }
 
     /**
+     * Minutes that a teacher has set travel with an activity, estimates do not.
+     */
+    public function test_blueprint_minutes(): void {
+        global $DB;
+        $child = $this->generator->create_atlas_course(1);
+        $this->generator->create_section_detail(['course' => $this->course->id, 'section' => 1, 'is_blueprint_locked' => 1]);
+        $modinfo = get_fast_modinfo($this->course);
+        section_meta::save_cm((int) $this->course->id, (int) $modinfo->sections[1][0], ['estimated_minutes' => 47]);
+        $linkid = blueprint::link((int) $this->course->id, (int) $child->id, (int) get_admin()->id);
+        blueprint::sync($linkid);
+        [$copyid] = locks::sections((int) $child->id);
+        $copy = \format_atlas\local\course_map::get((int) $child->id)['sections'][$copyid];
+        $stored = $DB->get_records_menu(section_meta::CM_TABLE, ['courseid' => $child->id], '', 'cmid, estimated_minutes');
+        $this->assertEquals([47, null], [$stored[$copy['cmids'][0]], $stored[$copy['cmids'][1]]]);
+        $this->assertGreaterThan(47, $copy['minutes']);
+    }
+
+    /**
      * Links need the right in both courses and never form a chain.
      */
     public function test_blueprint_links(): void {
@@ -416,9 +434,84 @@ final class governance_test extends \advanced_testcase {
     }
 
     /**
-     * The check finds what is missing.
+     * Whoever takes the course again after the work of the last term was removed has to confirm again.
+     *
+     * @dataProvider logs
+     * @param int $log Whether the course keeps a log.
+     */
+    #[\PHPUnit\Framework\Attributes\DataProvider('logs')]
+    public function test_signoff_in_the_next_term(int $log): void {
+        $this->format()->update_course_format_options(['auditlog' => $log]);
+        $courseid = (int) $this->course->id;
+        $section = $this->generator->section($this->course, 1);
+        $userid = (int) $this->student->id;
+        $this->generator->create_section_detail(['course' => $courseid, 'section' => 1, 'signoff_required' => 1]);
+        $this->generator->finish_section($this->course, 1, $this->student);
+        signoff::confirm($courseid, $section, $userid);
+        $this->assertNotSame('', signoff::export($courseid, $section, $userid)['confirmed']);
+
+        // Only the dates move: the work of the learners stays, and so does the confirmation.
+        $start = (int) $this->course->startdate + 180 * DAYSECS;
+        rollover::run($this->course, $start, false, 2);
+        $this->assertNotSame('', signoff::export($courseid, $section, $userid)['confirmed']);
+
+        rollover::run(get_course($courseid, false), $start + 180 * DAYSECS, true, 2);
+        \format_atlas_generator::forget();
+        $data = signoff::export($courseid, $section, $userid);
+        $this->assertSame(['', false], [$data['confirmed'], $data['ready']]);
+        $this->generator->finish_section($this->course, 1, $this->student);
+        signoff::confirm($courseid, $section, $userid);
+        $this->assertNotSame('', signoff::export($courseid, $section, $userid)['confirmed']);
+        $this->assertSame(0, audit_log::verify($courseid)['broken']);
+    }
+
+    /**
+     * With and without a log in the course.
+     *
+     * @return array
+     */
+    public static function logs(): array {
+        return ['with a log' => [1], 'without a log' => [0]];
+    }
+
+    /**
+     * A person who may see progress but no grades gets no average and no risk made of it.
+     */
+    public function test_insights_without_grades(): void {
+        global $DB;
+        $assign = $this->getDataGenerator()->create_module('assign', ['course' => $this->course->id, 'section' => 1]);
+        grade_update('mod/assign', $this->course->id, 'mod', 'assign', $assign->id, 0, [
+            'userid' => $this->student->id, 'rawgrade' => 10,
+        ]);
+        $tutor = $this->getDataGenerator()->create_and_enrol($this->course, 'teacher');
+        $roleid = $DB->get_field('role', 'id', ['shortname' => 'teacher']);
+        $figures = fn(): array => insights::get($this->course, (int) $tutor->id)['learners'][$this->student->id];
+        $before = $figures();
+        $this->assertEqualsWithDelta(10, $before['grade'], 0.01);
+        assign_capability('moodle/grade:viewall', CAP_PROHIBIT, $roleid, \context_course::instance($this->course->id)->id);
+        $after = $figures();
+        $this->assertNull($after['grade']);
+        $this->assertSame($before['risk'] - 25, $after['risk']);
+        $this->assertSame($before['percent'], $after['percent']);
+    }
+
+    /**
+     * The check names every place that needs attention, also when two pages have the same name.
      */
     public function test_preflight(): void {
-        $this->assertNotSame([], preflight::run($this->format()));
+        $checks = fn(): array => array_column(preflight::run($this->format())['checks'], null, 'key');
+        $this->assertSame(['good', 'good', 'warn'], [
+            $checks()['pictures']['state'], $checks()['headings']['state'], $checks()['outcomes']['state'],
+        ]);
+        $contents = ['<img src="a.png">', '<h2>A</h2><h5>p<0.05</h5>', '<p>Fine</p>', '<img src="b.png" alt="">'];
+        foreach ($contents as $content) {
+            $this->getDataGenerator()->create_module('page', [
+                'course' => $this->course->id, 'section' => 1, 'name' => 'Notes & more', 'content' => $content,
+            ]);
+        }
+        $checks = $checks();
+        $this->assertSame([['Notes & more'], 0], [$checks['pictures']['places'], $checks['pictures']['more']]);
+        $this->assertSame(['Notes & more'], $checks['headings']['places']);
+        $this->assertCount(4, $checks['tracking']['places']);
     }
 }

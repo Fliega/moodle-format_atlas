@@ -43,6 +43,13 @@ final class set_signal extends base {
             'sectionid' => new external_value(PARAM_INT, 'Section id'),
             'cmid' => new external_value(PARAM_INT, 'Course module id, 0 for the section'),
             'signal' => new external_value(PARAM_ALPHAEXT, 'clear, dense or need_example'),
+            'wanted' => new external_value(
+                PARAM_BOOL,
+                'Whether the signal should be there afterwards, null for the other state than now',
+                VALUE_DEFAULT,
+                null,
+                NULL_ALLOWED
+            ),
         ]);
     }
 
@@ -53,11 +60,12 @@ final class set_signal extends base {
      * @param int $sectionid Section id.
      * @param int $cmid Course module id, 0 for the section.
      * @param string $signal clear, dense or need_example.
+     * @param bool|null $wanted Whether the signal should be there afterwards, null for the other state than now.
      * @return string
      */
-    public static function execute(int $courseid, int $sectionid, int $cmid, string $signal): string {
+    public static function execute(int $courseid, int $sectionid, int $cmid, string $signal, ?bool $wanted = null): string {
         $params = self::validate_parameters(self::execute_parameters(), [
-            'courseid' => $courseid, 'sectionid' => $sectionid, 'cmid' => $cmid, 'signal' => $signal,
+            'courseid' => $courseid, 'sectionid' => $sectionid, 'cmid' => $cmid, 'signal' => $signal, 'wanted' => $wanted,
         ]);
         global $USER;
         [$course] = self::as_learner($params['courseid']);
@@ -70,7 +78,14 @@ final class set_signal extends base {
                 throw new \moodle_exception('error_nosection', 'format_atlas');
             }
         }
-        return pulse::set((int) $course->id, (int) $section->id, $params['cmid'], (int) $USER->id, $params['signal']);
+        return pulse::set(
+            (int) $course->id,
+            (int) $section->id,
+            $params['cmid'],
+            (int) $USER->id,
+            $params['signal'],
+            $params['wanted']
+        );
     }
 
     /**

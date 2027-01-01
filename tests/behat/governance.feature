@@ -39,6 +39,48 @@ Feature: Pages for teachers and institutions
     And I press "Send reminder"
     Then I should see "Sent: 0."
 
+  Scenario Outline: After a long break teachers log in and are back at the form
+    Given the following "users" exist:
+      | username        | firstname | lastname |
+      | marybrindlewood | Mary      | Brindle  |
+    And the following "course enrolments" exist:
+      | user            | course | role    |
+      | marybrindlewood | C1     | manager |
+    And I am on the "C1" "format_atlas > <page>" page logged in as "marybrindlewood"
+    When the session of "marybrindlewood" ends for the atlas format
+    And I press "<button>"
+    And I set the field "Username" to "marybrindlewood"
+    And I set the field "Password" to "marybrindlewood"
+    And I press "Log in"
+    Then the "value" attribute of "<button field>" "css_element" should contain "<button>"
+    And I should not see "The course is ready for the next term."
+
+    Examples:
+      | page      | button                           | button field              |
+      | Rollover  | Move the course to the next term | .mform input[type=submit] |
+      | Blueprint | Link course                      | .mform input[type=submit] |
+
+  Scenario: After a long break a teacher is back at the live session of the same section
+    Given the following "users" exist:
+      | username        | firstname | lastname |
+      | marybrindlewood | Mary      | Brindle  |
+    And the following "course enrolments" exist:
+      | user            | course | role           |
+      | marybrindlewood | C1     | editingteacher |
+    And I am on the "C1" "format_atlas > Live" page logged in as "marybrindlewood"
+    And I click on "Dates and links" "text"
+    And I set the field "Link to join" to "https://example.org/room"
+    When the session of "marybrindlewood" ends for the atlas format
+    And I press "Save changes"
+    And I set the field "Username" to "marybrindlewood"
+    And I set the field "Password" to "marybrindlewood"
+    And I press "Log in"
+    And I click on "Dates and links" "text"
+    Then the field "Link to join" does not match value "https://example.org/room"
+    When I set the field "Link to join" to "https://example.org/room"
+    And I press "Save changes"
+    Then I should see "Changes saved"
+
   Scenario: Learners cannot open the pages of teachers
     When I am on the "C1" "Course" page logged in as "student1"
     Then I should not see "Insights"

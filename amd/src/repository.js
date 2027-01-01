@@ -16,18 +16,122 @@
 /**
  * Calls of the web services of the format.
  *
+ * The module core/ajax opens the page for the login when the session has ended, and a question that was just typed is lost.
+ * Here the call fails instead, and the page stays as it is.
+ *
  * @module     format_atlas/repository
  * @author     Fliega
  * @copyright  2026 Fliega {@link http://fliega.com}
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-import Ajax from 'core/ajax';
+import Config from 'core/config';
+import Pending from 'core/pending';
 
 // Milliseconds until a server that does not answer counts as out of reach. Some requests do a lot of work.
 const TIMEOUT = 30000;
 const SLOW_TIMEOUT = 180000;
 const SLOW = ['kickstart', 'heal_section', 'write_catchup', 'explain_card'];
+
+// Codes of Moodle for a session that has ended or was replaced by another one.
+const SESSION = ['servicerequireslogin', 'invalidsesskey', 'requireloginerror'];
+
+/**
+ * Fetches an address, but does not wait for ever, neither for the answer nor for its end.
+ *
+ * @param {String} url Address.
+ * @param {Object} options Options of the request.
+ * @param {Number} limit Milliseconds.
+ * @param {Function} read Reads the answer.
+ * @returns {Promise}
+ */
+const load = async(url, options, limit, read) => {
+    const control = new AbortController();
+    const timer = window.setTimeout(() => control.abort(), limit);
+    try {
+        return await read(await window.fetch(url, {credentials: 'same-origin', signal: control.signal, ...options}));
+    } finally {
+        window.clearTimeout(timer);
+    }
+};
+
+/**
+ * Takes over the key of a new session after a login in another tab. It counts only when the same person has logged in: at a
+ * shared computer, nothing may be sent in the name of the next person.
+ *
+ * @param {String} used Key of the call that has failed.
+ * @returns {Promise<Boolean>} Whether there is a new key.
+ */
+const renewKey = async(used) => {
+    if (Config.sesskey !== used) {
+        // Another call has failed at the same time and was quicker.
+        return true;
+    }
+    try {
+        const page = await load(window.location.href, {}, TIMEOUT, (response) => response.text());
+        const key = page.match(/"sesskey":"(\w+)"/)?.[1];
+        const user = page.match(/"userId":(\d+)/)?.[1];
+        if (!key || key === used || Number(user) !== Number(Config.userId)) {
+            return false;
+        }
+        Config.sesskey = key;
+        return true;
+    } catch (error) {
+        return false;
+    }
+};
+
+/**
+ * Sends one call.
+ *
+ * @param {String} methodname Name of the web service.
+ * @param {Object} args Arguments.
+ * @param {Number} limit Milliseconds.
+ * @returns {Promise}
+ */
+const send = async(methodname, args, limit) => {
+    const url = `${Config.wwwroot}/lib/ajax/service.php?sesskey=${Config.sesskey}&info=${methodname}`;
+    const answer = await load(url, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify([{index: 0, methodname, args}]),
+    }, limit, (response) => response.json());
+    const result = Array.isArray(answer) ? answer[0] : answer;
+    const problem = result?.exception ?? (result?.errorcode ? result : null);
+    if (problem) {
+        throw Object.assign(new Error(problem.message ?? problem.error), problem);
+    }
+    if (!result || !('data' in result)) {
+        throw new Error('The answer is no result of a web service.');
+    }
+    return result.data;
+};
+
+/**
+ * Calls a web service. After a login in another tab, it is sent once more with the new key.
+ *
+ * @param {String} methodname Name.
+ * @param {Object} args Arguments.
+ * @param {Number} limit Milliseconds.
+ * @returns {Promise}
+ */
+const request = async(methodname, args, limit) => {
+    const pending = new Pending(`format_atlas/repository:${methodname}`);
+    const used = Config.sesskey;
+    try {
+        return await send(methodname, args, limit);
+    } catch (error) {
+        if (!SESSION.includes(error.errorcode)) {
+            throw error;
+        }
+        if (!await renewKey(used)) {
+            throw Object.assign(new Error(error.message), {errorcode: 'error_session'});
+        }
+        return await send(methodname, args, limit);
+    } finally {
+        pending.resolve();
+    }
+};
 
 /**
  * Calls a web service of the format.
@@ -36,13 +140,7 @@ const SLOW = ['kickstart', 'heal_section', 'write_catchup', 'explain_card'];
  * @param {Object} args Arguments.
  * @returns {Promise}
  */
-export const call = (name, args) => Promise.resolve(Ajax.call(
-    [{methodname: `format_atlas_${name}`, args}],
-    true,
-    true,
-    false,
-    SLOW.includes(name) ? SLOW_TIMEOUT : TIMEOUT
-)[0]);
+export const call = (name, args) => request(`format_atlas_${name}`, args, SLOW.includes(name) ? SLOW_TIMEOUT : TIMEOUT);
 
 /**
  * Marks an activity as done or not done.
@@ -51,7 +149,8 @@ export const call = (name, args) => Promise.resolve(Ajax.call(
  * @param {Boolean} completed New state.
  * @returns {Promise}
  */
-export const mark = (cmid, completed) => Promise.resolve(Ajax.call([{
-    methodname: 'core_completion_update_activity_completion_status_manually',
-    args: {cmid, completed},
-}])[0]);
+export const mark = (cmid, completed) => request(
+    'core_completion_update_activity_completion_status_manually',
+    {cmid, completed},
+    TIMEOUT
+);

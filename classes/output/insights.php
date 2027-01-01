@@ -101,7 +101,7 @@ final class insights implements renderable, templatable {
         $course = $this->format->get_course();
         $own = people::is_limited($course, $userid) ? people::own_groups((int) $course->id, $userid) : null;
         $result = [];
-        foreach (groups_get_all_groups($course->id) as $group) {
+        foreach (groups_get_all_groups($course->id, 0, 0, 'g.*', false, true) as $group) {
             if ($own === null || in_array((int) $group->id, $own, true)) {
                 $name = format_string($group->name, true, ['escape' => false]);
                 $result[] = ['id' => (int) $group->id, 'name' => $name, 'active' => (int) $group->id === $this->groupid];

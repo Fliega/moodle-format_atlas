@@ -90,8 +90,8 @@ final class mobile {
             refresh::collect($courseid, $userid);
             foreach (refresh::due($courseid, $userid) as $card) {
                 $view['cards'][] = [
-                    'id' => (int) $card->id, 'question' => shorten_text($card->questionsummary, 900),
-                    'answer' => shorten_text($card->rightanswer, 900),
+                    'id' => (int) $card->id, 'question' => text::shorten($card->questionsummary, 900),
+                    'answer' => text::shorten($card->rightanswer, 900),
                 ];
             }
             $habits = habits::export($course, $userid);

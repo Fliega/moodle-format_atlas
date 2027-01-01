@@ -51,7 +51,7 @@ if ($action !== '') {
     }
     redirect($PAGE->url);
 }
-$form = new \format_atlas\form\link_form($PAGE->url, ['id' => $courseid]);
+$form = new \format_atlas\form\link_form($PAGE->url->out(false), ['id' => $courseid]);
 $master = blueprint::master($courseid);
 if (!$master && ($values = $form->get_data())) {
     sync_blueprint::queue(blueprint::link($courseid, (int) $values->child, (int) $USER->id));

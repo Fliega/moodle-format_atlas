@@ -26,11 +26,14 @@
 import {getString} from 'core/str';
 import Modal from 'core/modal';
 import ModalEvents from 'core/modal_events';
-import {fail} from 'format_atlas/fail';
+import {explain as describe, fail} from 'format_atlas/fail';
 import Pending from 'core/pending';
 import Templates from 'core/templates';
 import {consent} from 'format_atlas/ai';
 import {call} from 'format_atlas/repository';
+
+// A second click while the questions are on their way must not open a second window.
+let opening = false;
 
 /**
  * Question on the screen.
@@ -100,7 +103,7 @@ const explain = async(box, courseid, card, button) => {
             }
         }
     } catch (problem) {
-        error.textContent = problem.message ?? '';
+        error.textContent = describe(problem);
     }
     button.disabled = false;
 };
@@ -133,7 +136,7 @@ const rate = async(box, courseid, cards, rating) => {
             box.querySelector('button').focus();
         }
     } catch (error) {
-        box.querySelector('[data-atlas="refresh-error"]').textContent = error.message ?? '';
+        box.querySelector('[data-atlas="refresh-error"]').textContent = describe(error);
     }
     buttons.forEach((button) => {
         button.disabled = false;
@@ -149,6 +152,10 @@ const rate = async(box, courseid, cards, rating) => {
  * @param {HTMLElement} opener Button that gets the focus back.
  */
 export const open = async(courseid, sectionid, opener) => {
+    if (opening) {
+        return;
+    }
+    opening = true;
     const pending = new Pending('format_atlas/refresh:open');
     try {
         const cards = await call('get_cards', {courseid, sectionid});
@@ -193,5 +200,6 @@ export const open = async(courseid, sectionid, opener) => {
     } catch (error) {
         fail(error);
     }
+    opening = false;
     pending.resolve();
 };

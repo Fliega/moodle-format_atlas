@@ -56,9 +56,11 @@ const close = () => {
  * Reads the content of the panel.
  */
 const load = async() => {
-    const panel = overlay.querySelector('.atlas-drawer');
+    const mine = overlay;
     const {html} = await call('get_drawer', {courseid: course, sectionid: section});
-    if (overlay) {
+    // Meanwhile the panel may be closed, or open for another section.
+    if (overlay && overlay === mine) {
+        const panel = overlay.querySelector('.atlas-drawer');
         const top = panel.scrollTop;
         await Templates.replaceNodeContents(panel, html, '');
         panel.scrollTop = top;
@@ -81,7 +83,8 @@ export const open = async(courseid, sectionid, button = null) => {
     section = sectionid;
     opener = button;
     const comfort = document.querySelector('[data-atlas="root"]')?.className ?? 'format-atlas-root';
-    overlay = document.createElement('div');
+    const mine = document.createElement('div');
+    overlay = mine;
     overlay.className = `${comfort} atlas-overlay atlas-overlay-side`.replace('is-focus', '');
     overlay.innerHTML = '<div class="atlas-drawer" role="dialog" aria-modal="true" aria-labelledby="atlas-drawer-title"'
         + ' aria-busy="true" tabindex="-1"><div class="atlas-skeleton"></div></div>';
@@ -92,10 +95,14 @@ export const open = async(courseid, sectionid, button = null) => {
     panel.focus();
     try {
         await load();
-        overlay?.querySelector('[data-atlas-drawer="close"]')?.focus();
+        if (overlay === mine) {
+            overlay.querySelector('[data-atlas-drawer="close"]')?.focus();
+        }
     } catch (error) {
-        close();
-        fail(error);
+        if (overlay === mine) {
+            close();
+            fail(error);
+        }
     }
     pending.resolve();
 };
@@ -109,17 +116,20 @@ export const open = async(courseid, sectionid, button = null) => {
  */
 const run = async(control, action, message = '') => {
     const pending = new Pending('format_atlas/drawer:run');
+    const mine = overlay;
     const buttons = control.matches('button') ? [control] : [...control.querySelectorAll('button')];
     buttons.forEach((button) => {
         button.disabled = true;
     });
     try {
         await action();
-        await load();
         if (message) {
             addToast(await getString(message, 'format_atlas'), {type: 'success'});
         }
-        overlay?.querySelector('.atlas-drawer').focus();
+        if (overlay && overlay === mine) {
+            await load();
+            overlay?.querySelector('.atlas-drawer').focus();
+        }
     } catch (error) {
         buttons.forEach((button) => {
             button.disabled = false;
@@ -143,7 +153,7 @@ const act = async(button) => {
             close();
             break;
         case 'vote':
-            run(button, () => call('vote_question', ids));
+            run(button, () => call('vote_question', {...ids, wanted: button.getAttribute('aria-pressed') !== 'true'}));
             break;
         case 'join':
             run(button, () => call('set_pod', {...place, join: true}));

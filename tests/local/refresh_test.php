@@ -124,6 +124,21 @@ final class refresh_test extends \advanced_testcase {
     }
 
     /**
+     * A long question keeps what follows a sign such as "<".
+     */
+    public function test_long_question(): void {
+        global $DB;
+        $this->attempt([1 => 'frog']);
+        $long = 'If a<b and p<0.05 hold, ' . str_repeat('read on ', 200);
+        $DB->set_field('question_attempts', 'questionsummary', $long);
+        $this->setUser($this->student);
+        $question = \format_atlas\external\get_cards::execute((int) $this->course->id)[0]['question'];
+        $this->assertStringStartsWith('If a<b and p<0.05 hold, read on', $question);
+        $this->assertStringEndsWith('...', $question);
+        $this->assertLessThanOrEqual(900, \core_text::strlen($question));
+    }
+
+    /**
      * Neither cards nor mastery tell what the review options of the quiz keep back.
      */
     public function test_review_options(): void {
